@@ -72,7 +72,7 @@ const navLink =
     <nav class="ml-auto flex items-center gap-0.5" aria-label={t(locale, "nav.quickActions")}>
       <a
         href={localePath(locale, "/favorites")}
-        class:list={[navLink, "max-sm:hidden"]}
+        class={navLink}
         aria-label={t(locale, "nav.favorites")}
         title={t(locale, "nav.favorites")}
       >
@@ -112,7 +112,7 @@ const navLink =
 
       <a
         href={localePath(locale, "/settings")}
-        class:list={[navLink, "max-sm:hidden"]}
+        class={navLink}
         aria-label={t(locale, "nav.settings")}
         title={t(locale, "nav.settings")}
       >
