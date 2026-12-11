@@ -520,3 +520,9 @@ dialog.drawer::backdrop {
 .segmented__option[aria-pressed="false"]:hover {
   color: var(--text);
 }
+
+@media (max-width: 1279px) {
+  body[data-panel-open="true"] {
+    overflow: hidden;
+  }
+}

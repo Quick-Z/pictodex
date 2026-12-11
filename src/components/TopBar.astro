@@ -53,12 +53,9 @@ const navLink =
       <span class="hidden sm:inline">{t(locale, "site.name")}</span>
     </a>
 
-    <a href={localePath(locale, "/collections")} class:list={[navLink, "hidden md:inline-flex"]}>
+    <a href={localePath(locale, "/collections")} class={navLink} aria-label={t(locale, "nav.collections")}>
       <Icon name="grid-2x2" size={16} />
-      <span>{t(locale, "nav.collections")}</span>
-    </a>
-    <a href={localePath(locale, "/collections")} class:list={[navLink, "md:hidden"]} aria-label={t(locale, "nav.collections")}>
-      <Icon name="grid-2x2" size={16} />
+      <span class="hidden md:inline">{t(locale, "nav.collections")}</span>
     </a>
 
     <a
@@ -75,7 +72,7 @@ const navLink =
     <nav class="ml-auto flex items-center gap-0.5" aria-label={t(locale, "nav.quickActions")}>
       <a
         href={localePath(locale, "/favorites")}
-        class:list={[navLink, "hidden sm:inline-flex"]}
+        class:list={[navLink, "max-sm:hidden"]}
         aria-label={t(locale, "nav.favorites")}
         title={t(locale, "nav.favorites")}
       >
@@ -98,7 +95,7 @@ const navLink =
 
       <a
         href={switchHref}
-        class:list={[navLink, "hidden lg:inline-flex"]}
+        class:list={[navLink, "max-lg:hidden"]}
         aria-label={`${t(locale, "nav.language")}: ${other === "zh" ? "中文" : "EN"}`}
         title={t(locale, "nav.language")}
         hreflang={other}
@@ -115,7 +112,7 @@ const navLink =
 
       <a
         href={localePath(locale, "/settings")}
-        class:list={[navLink, "hidden sm:inline-flex"]}
+        class:list={[navLink, "max-sm:hidden"]}
         aria-label={t(locale, "nav.settings")}
         title={t(locale, "nav.settings")}
       >
