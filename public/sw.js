@@ -1,8 +1,11 @@
-/* Pictodex service worker: cache-first data/assets, network-first HTML. */
-const VERSION = "pictodex-v1";
+/* Pictodex service worker: base-path aware, cache-first data/assets,
+   network-first HTML, plus user-downloaded icon sets. */
+const VERSION = "pictodex-v2";
+const SCOPE = new URL(self.registration.scope).pathname.replace(/\/$/, "");
 const RUNTIME = `pictodex-runtime-${VERSION}`;
 const OFFLINE = "pictodex-offline-v1";
-const PRECACHE = ["/", "/collections", "/favicon.svg", "/manifest.webmanifest"];
+const at = (path) => `${SCOPE}${path}`;
+const PRECACHE = [at("/"), at("/collections"), at("/favicon.svg"), at("/manifest.webmanifest")];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -50,7 +53,7 @@ async function networkFirst(request) {
   } catch {
     const cached = await cacheFirst(request);
     if (cached) return cached;
-    const fallback = await caches.match("/");
+    const fallback = await caches.match(at("/"));
     if (fallback) return fallback;
     return new Response("Offline", { status: 503, headers: { "Content-Type": "text/plain" } });
   }
@@ -73,12 +76,18 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  if (!url.pathname.startsWith(`${SCOPE}/`)) return;
 
   if (request.mode === "navigate") {
     event.respondWith(networkFirst(request));
     return;
   }
-  if (url.pathname.startsWith("/data/") || url.pathname.startsWith("/svg/") || url.pathname.startsWith("/_astro/") || url.pathname.startsWith("/icons/")) {
+  if (
+    url.pathname.startsWith(at("/data/")) ||
+    url.pathname.startsWith(at("/svg/")) ||
+    url.pathname.startsWith(at("/_astro/")) ||
+    url.pathname.startsWith(at("/icons/"))
+  ) {
     event.respondWith(cacheFirst(request));
     return;
   }

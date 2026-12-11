@@ -16,6 +16,7 @@ import { downloadBlob } from "../lib/export/bag";
 import { clear as clearIdb } from "idb-keyval";
 import type { NameCase } from "../lib/types";
 import type { LicenseFilter, PanelPosition } from "../lib/store/settings";
+import { asset, withBase } from "../lib/base";
 
 interface Props {
   locale: Locale;
@@ -66,15 +67,15 @@ export default function SettingsPage({ locale }: Props) {
     }
     setProgress((current) => ({ ...current, [prefix]: 1 }));
     try {
-      const metaResponse = await fetch(`/data/${prefix}/meta.json`);
+      const metaResponse = await fetch(asset(`/data/${prefix}/meta.json`));
       const meta = (await metaResponse.json()) as {
         chunks: { file: string }[];
       };
       const urls = [
-        `/data/${prefix}/meta.json`,
-        `/data/${prefix}/names.json`,
-        ...meta.chunks.map((chunk) => `/data/${prefix}/${chunk.file}`),
-        searchIndex.url,
+        asset(`/data/${prefix}/meta.json`),
+        asset(`/data/${prefix}/names.json`),
+        ...meta.chunks.map((chunk) => asset(`/data/${prefix}/${chunk.file}`)),
+        asset(searchIndex.url),
       ];
       const cache = await caches.open(CACHE_NAME);
       let bytes = 0;
@@ -184,8 +185,8 @@ export default function SettingsPage({ locale }: Props) {
         <div class={row}>
           <span class="text-small text-text">{t(locale, "settingsPage.language")}</span>
           <div class="segmented">
-            <a href="/settings" class="segmented__option" aria-pressed={locale === "en"}>English</a>
-            <a href="/zh/settings" class="segmented__option" aria-pressed={locale === "zh"}>中文</a>
+            <a href={withBase("/settings")} class="segmented__option" aria-pressed={locale === "en"}>English</a>
+            <a href={withBase("/zh/settings")} class="segmented__option" aria-pressed={locale === "zh"}>中文</a>
           </div>
         </div>
       </section>

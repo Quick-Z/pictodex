@@ -29,12 +29,17 @@ import { localePath } from "../lib/i18n";
 
     <script is:inline>
       (function () {
-        var match = location.pathname.match(/^\/(zh\/)?icons\/([^/]+)\/([^/]+)\/?$/);
+        var baseMeta = document.querySelector('meta[name="app-base"]');
+        var base = (baseMeta && baseMeta.getAttribute("content")) || "/";
+        var path = location.pathname.indexOf(base) === 0
+          ? location.pathname.slice(base.replace(/\/$/, "").length)
+          : location.pathname;
+        var match = path.match(/^\/(zh\/)?icons\/([^/]+)\/([^/]+)\/?$/);
         if (!match) return;
         var zh = Boolean(match[1]);
         var prefix = decodeURIComponent(match[2]);
         var name = decodeURIComponent(match[3]);
-        fetch("/data/" + prefix + "/names.json")
+        fetch(base.replace(/\/$/, "") + "/data/" + prefix + "/names.json")
           .then(function (response) {
             if (!response.ok) throw new Error("missing");
             return response.json();
@@ -73,13 +78,13 @@ import { localePath } from "../lib/i18n";
             if (!list || !root) return;
             list.innerHTML = scored
               .map(function (item) {
-                var href = (zh ? "/zh" : "") + "/icons/" + prefix + "/" + item.name;
+                var href = base.replace(/\/$/, "") + (zh ? "/zh" : "") + "/icons/" + prefix + "/" + item.name;
                 return (
                   '<li><a class="icon-tile u-hover focus-ring" data-density="s" href="' +
                   href +
                   '" title="' +
                   item.name +
-                  '"><img src="/svg/' +
+                  '"><img src="' + base.replace(/\/$/, "") + '/svg/' +
                   prefix +
                   "/" +
                   item.name +

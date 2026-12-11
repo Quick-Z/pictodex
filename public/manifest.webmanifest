@@ -1,24 +1,59 @@
 {
-  "name": "Pictodex — icon browser",
+  "name": "Pictodex \u2014 icon browser",
   "short_name": "Pictodex",
   "description": "Search 200+ open-source icon sets and copy SVG, React, Vue or Svelte code in one click.",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#0B0B0C",
   "theme_color": "#0B0B0C",
   "lang": "en",
   "dir": "ltr",
-  "categories": ["developer", "design", "utilities"],
+  "categories": [
+    "developer",
+    "design",
+    "utilities"
+  ],
   "icons": [
-    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ],
   "shortcuts": [
-    { "name": "Search icons", "url": "/search", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Collections", "url": "/collections" },
-    { "name": "Bag", "url": "/bag" }
-  ]
+    {
+      "name": "Search icons",
+      "url": "./search",
+      "icons": [
+        {
+          "src": "./icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Collections",
+      "url": "./collections"
+    },
+    {
+      "name": "Bag",
+      "url": "./bag"
+    }
+  ],
+  "id": "./"
 }

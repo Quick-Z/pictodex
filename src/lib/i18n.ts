@@ -1,3 +1,4 @@
+import { withBase } from "./base";
 import en from "../i18n/en.json";
 import zh from "../i18n/zh.json";
 
@@ -33,8 +34,8 @@ export function t(
 /** Prefix a site path for a locale. English lives at the root. */
 export function localePath(locale: Locale, path: string): string {
   const clean = path === "/" ? "" : path;
-  if (locale === defaultLocale) return clean || "/";
-  return `/zh${clean}` || "/zh";
+  if (locale === defaultLocale) return withBase(clean || "/");
+  return withBase(`/zh${clean}` || "/zh");
 }
 
 export function localeFromPath(pathname: string): Locale {

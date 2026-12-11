@@ -4,6 +4,7 @@ import IconDetail from "../islands/IconDetail";
 import { formatIcon } from "../lib/formats";
 import { licenseGroup, licenseLabel } from "../lib/license";
 import { t, localePath, type Locale } from "../lib/i18n";
+import { asset, withBase } from "../lib/base";
 import { titleFromName } from "../lib/names";
 import { getIcon, getIcons, getMeta, similarIcons, sameNameIcons, categoryIcons } from "../lib/data.server";
 import type { DetailIcon } from "../islands/IconDetail";
@@ -58,7 +59,7 @@ const jsonLd = {
   "@type": "ImageObject",
   name: `${title} icon`,
   description,
-  contentUrl: new URL(`/svg/${prefix}/${name}.svg`, site).href,
+  contentUrl: new URL(asset(`/svg/${prefix}/${name}.svg`), site).href,
   url: new URL(canonicalPath, site).href,
   license: meta.license.url ?? new URL("/licenses", site).href,
   acquireLicensePage: new URL("/licenses", site).href,
@@ -180,7 +181,7 @@ import { Icon } from "@iconify/react";
             </div>
             <div>
               <dt class="text-tertiary">{locale === "zh" ? "原始 SVG" : "Static SVG"}</dt>
-              <dd class="font-mono text-text">/svg/{prefix}/{name}.svg</dd>
+              <dd class="font-mono text-text">{withBase(`/svg/${prefix}/${name}.svg`)}</dd>
             </div>
           </dl>
         </section>
@@ -220,7 +221,7 @@ import { Icon } from "@iconify/react";
                     title={item.name}
                     aria-label={item.name}
                   >
-                    <img src={`/svg/${prefix}/${item.name}.svg`} width="20" height="20" alt="" loading="lazy" decoding="async" />
+                    <img src={asset(`/svg/${prefix}/${item.name}.svg`)} width="20" height="20" alt="" loading="lazy" decoding="async" />
                   </a>
                 </li>
               ))}
@@ -241,7 +242,7 @@ import { Icon } from "@iconify/react";
                     title={item.name}
                     aria-label={item.name}
                   >
-                    <img src={`/svg/${prefix}/${item.name}.svg`} width="20" height="20" alt="" loading="lazy" decoding="async" />
+                    <img src={asset(`/svg/${prefix}/${item.name}.svg`)} width="20" height="20" alt="" loading="lazy" decoding="async" />
                   </a>
                 </li>
               ))}

@@ -1,4 +1,5 @@
 import type { ChunkIcon, CollectionMeta, IconChunk } from "./types";
+import { asset } from "./base";
 
 const metaCache = new Map<string, Promise<CollectionMeta>>();
 const chunkCache = new Map<string, Promise<IconChunk>>();
@@ -12,7 +13,7 @@ async function fetchJson<T>(url: string): Promise<T> {
 export function loadMeta(prefix: string): Promise<CollectionMeta> {
   let pending = metaCache.get(prefix);
   if (!pending) {
-    pending = fetchJson<CollectionMeta>(`/data/${prefix}/meta.json`);
+    pending = fetchJson<CollectionMeta>(asset(`/data/${prefix}/meta.json`));
     metaCache.set(prefix, pending);
   }
   return pending;
@@ -22,7 +23,7 @@ export function loadChunk(prefix: string, file: string): Promise<IconChunk> {
   const key = `${prefix}/${file}`;
   let pending = chunkCache.get(key);
   if (!pending) {
-    pending = fetchJson<IconChunk>(`/data/${prefix}/${file}`);
+    pending = fetchJson<IconChunk>(asset(`/data/${prefix}/${file}`));
     chunkCache.set(key, pending);
   }
   return pending;
@@ -48,11 +49,11 @@ export async function loadAllIcons(
 }
 
 export function iconUrl(prefix: string, name: string): string {
-  return `/svg/${prefix}/${name}.svg`;
+  return asset(`/svg/${prefix}/${name}.svg`);
 }
 
 export function dataUrl(prefix: string): string {
-  return `/data/${prefix}/meta.json`;
+  return asset(`/data/${prefix}/meta.json`);
 }
 
 const namesCache = new Map<string, Promise<string[]>>();
@@ -60,7 +61,7 @@ const namesCache = new Map<string, Promise<string[]>>();
 export function loadNames(prefix: string): Promise<string[]> {
   let pending = namesCache.get(prefix);
   if (!pending) {
-    pending = fetchJson<string[]>(`/data/${prefix}/names.json`);
+    pending = fetchJson<string[]>(asset(`/data/${prefix}/names.json`));
     namesCache.set(prefix, pending);
   }
   return pending;

@@ -18,6 +18,7 @@ import { searchIcons } from "../lib/search/engine";
 import { loadGlobalIndex, globalSearch } from "../lib/search/service";
 import { searchIndex } from "../generated/search";
 import GraphView from "./GraphView";
+import { withBase } from "../lib/base";
 
 interface Props {
   locale: Locale;
@@ -579,7 +580,7 @@ export default function IconGrid(props: Props) {
               {crossSets.map((item, index) => (
                 <span key={item.prefix}>
                   {index > 0 && "、"}
-                  <a class="text-accent underline-offset-2 hover:underline" href={`${locale === "zh" ? "/zh" : ""}/icons/${item.prefix}?q=${encodeURIComponent(query)}`}>
+                  <a class="text-accent underline-offset-2 hover:underline" href={withBase(`${locale === "zh" ? "/zh" : ""}/icons/${item.prefix}?q=${encodeURIComponent(query)}`)}>
                     {item.prefix} {item.count}
                   </a>
                 </span>

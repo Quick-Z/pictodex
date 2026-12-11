@@ -4,8 +4,23 @@ An open-source icon browser and search engine, built from
 [`docs/requirements.md`](docs/requirements.md). Every page is pre-rendered
 static HTML; all interaction runs in the browser. There is no backend.
 
+**Live demo:** https://quick-z.github.io/pictodex/ — the complete Lucide set
+with every feature (search, detail panel, bag, offline, hand-drawn search).
+The full three-set build is ~2.7 GB, above the GitHub Pages 1 GB limit; the
+Pages workflow publishes a Lucide-only build under `/pictodex`.
+
 Built with Astro (static output), Preact islands, Tailwind CSS v4 and strict
 TypeScript. Icon data is generated from `@iconify/json` at build time.
+
+## Deploy
+
+- **GitHub Pages** — `.github/workflows/pages.yml` builds with
+  `SITE_URL=https://quick-z.github.io BASE_PATH=/pictodex ICON_SETS=lucide`
+  and publishes `dist` via the Pages artifact flow. The demo banner is driven
+  by `PUBLIC_DEMO=1`.
+- **Full site** — any static host at the domain root:
+  `SITE_URL=https://pictodex.dev pnpm build`. Base-path support is generic:
+  `BASE_PATH=<prefix> SITE_URL=<origin>`.
 
 ## Quick start
 

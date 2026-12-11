@@ -14,6 +14,7 @@ import {
 } from "../lib/actions";
 import { settings, updateSettings, FORMAT_LABELS, type CopyFormat } from "../lib/store/settings";
 import { highlight } from "../lib/highlight";
+import { withBase } from "../lib/base";
 import { inBag, toggleBag } from "../lib/store/bag";
 import { isFavorite, toggleFavorite } from "../lib/store/favorites";
 import { showToast } from "../lib/store/ui";
@@ -503,7 +504,7 @@ export default function IconDetail(props: Props) {
               {sameName.map((item) => (
                 <a
                   key={item.prefix}
-                  href={`${locale === "zh" ? "/zh" : ""}/icons/${item.prefix}/${icon.name}`}
+                  href={withBase(locale === "zh" ? `/zh/icons/${item.prefix}/${icon.name}` : `/icons/${item.prefix}/${icon.name}`)}
                   class="rounded-control border border-border px-2 py-0.5 text-caption text-secondary u-hover hover:bg-bg-hover focus-ring"
                 >
                   {item.label}

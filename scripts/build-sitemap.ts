@@ -29,11 +29,11 @@ function urlEntry(
   </url>`;
 }
 
-function alternates(site: string, path: string): { hreflang: string; href: string }[] {
+function alternates(root: string, path: string): { hreflang: string; href: string }[] {
   return [
-    { hreflang: "en", href: `${site}${path === "/" ? "/" : path}` },
-    { hreflang: "zh-Hans", href: `${site}${path === "/" ? "/zh" : `/zh${path}`}` },
-    { hreflang: "x-default", href: `${site}${path === "/" ? "/" : path}` },
+    { hreflang: "en", href: `${root}${path === "/" ? "/" : path}` },
+    { hreflang: "zh-Hans", href: `${root}${path === "/" ? "/zh" : `/zh${path}`}` },
+    { hreflang: "x-default", href: `${root}${path === "/" ? "/" : path}` },
   ];
 }
 
@@ -45,8 +45,10 @@ ${urls.join("\n")}
 `;
 }
 
-export function buildSitemaps(distDir: string, site: string): void {
+export function buildSitemaps(distDir: string, site: string, base = "/"): void {
   const dataDir = join(process.cwd(), "public", "data");
+  const root = `${site}${base === "/" ? "" : base.replace(/\/$/, "")}`;
+  const absolute = (path: string) => (path === "/" ? `${root}/` : `${root}${path}`);
   const collections = JSON.parse(
     readFileSync(join(dataDir, "collections.json"), "utf8"),
   ) as { collections: CollectionMeta[] };
@@ -71,8 +73,8 @@ export function buildSitemaps(distDir: string, site: string): void {
   const staticUrls: string[] = [];
   for (const path of staticPaths) {
     const lastmod = new Date().toISOString().slice(0, 10);
-    staticUrls.push(urlEntry(`${site}${path === "/" ? "/" : path}`, lastmod, alternates(site, path)));
-    staticUrls.push(urlEntry(`${site}${path === "/" ? "/zh" : `/zh${path}`}`, lastmod, alternates(site, path)));
+    staticUrls.push(urlEntry(absolute(path), lastmod, alternates(root, path)));
+    staticUrls.push(urlEntry(absolute(path === "/" ? "/zh" : `/zh${path}`), lastmod, alternates(root, path)));
   }
   writeFileSync(join(distDir, "sitemap-pages.xml"), wrap(staticUrls));
   sitemaps.push({ file: "sitemap-pages.xml", lastmod: new Date().toISOString().slice(0, 10) });
@@ -91,26 +93,26 @@ export function buildSitemaps(distDir: string, site: string): void {
 
     const urls: string[] = [];
     const base = `/icons/${collection.prefix}`;
-    urls.push(urlEntry(`${site}${base}`, lastmod, alternates(site, base)));
-    urls.push(urlEntry(`${site}/zh${base}`, lastmod, alternates(site, base)));
+    urls.push(urlEntry(absolute(base), lastmod, alternates(root, base)));
+    urls.push(urlEntry(absolute(`/zh${base}`), lastmod, alternates(root, base)));
 
     const pages = Math.ceil(icons.length / PAGE_SIZE);
     for (let page = 2; page <= pages; page++) {
       const path = `${base}/page/${page}`;
-      urls.push(urlEntry(`${site}${path}`, lastmod, alternates(site, path)));
-      urls.push(urlEntry(`${site}/zh${path}`, lastmod, alternates(site, path)));
+      urls.push(urlEntry(absolute(path), lastmod, alternates(root, path)));
+      urls.push(urlEntry(absolute(`/zh${path}`), lastmod, alternates(root, path)));
     }
 
     for (const category of meta.categories) {
       const path = `${base}/category/${category.slug}`;
-      urls.push(urlEntry(`${site}${path}`, lastmod, alternates(site, path)));
-      urls.push(urlEntry(`${site}/zh${path}`, lastmod, alternates(site, path)));
+      urls.push(urlEntry(absolute(path), lastmod, alternates(root, path)));
+      urls.push(urlEntry(absolute(`/zh${path}`), lastmod, alternates(root, path)));
     }
 
     for (const name of icons) {
       const path = `${base}/${name}`;
-      urls.push(urlEntry(`${site}${path}`, lastmod, alternates(site, path)));
-      urls.push(urlEntry(`${site}/zh${path}`, lastmod, alternates(site, path)));
+      urls.push(urlEntry(absolute(path), lastmod, alternates(root, path)));
+      urls.push(urlEntry(absolute(`/zh${path}`), lastmod, alternates(root, path)));
     }
 
     const file = `sitemap-${collection.prefix}.xml`;
@@ -123,7 +125,7 @@ export function buildSitemaps(distDir: string, site: string): void {
 ${sitemaps
   .map(
     (entry) => `  <sitemap>
-    <loc>${site}/${entry.file}</loc>
+    <loc>${root}/${entry.file}</loc>
     <lastmod>${entry.lastmod}</lastmod>
   </sitemap>`,
   )
@@ -131,4 +133,9 @@ ${sitemaps
 </sitemapindex>
 `;
   writeFileSync(join(distDir, "sitemap-index.xml"), index);
+
+  writeFileSync(
+    join(distDir, "robots.txt"),
+    `User-agent: *\nAllow: /\nDisallow: ${base === "/" ? "" : base}/search\nDisallow: ${base === "/" ? "" : base}/bag\nDisallow: ${base === "/" ? "" : base}/favorites\nDisallow: ${base === "/" ? "" : base}/settings\nDisallow: ${base === "/" ? "" : base}/design\nDisallow: ${base === "/" ? "" : base}/zh/search\nDisallow: ${base === "/" ? "" : base}/zh/bag\nDisallow: ${base === "/" ? "" : base}/zh/favorites\nDisallow: ${base === "/" ? "" : base}/zh/settings\nDisallow: ${base === "/" ? "" : base}/zh/design\n\nSitemap: ${root}/sitemap-index.xml\n`,
+  );
 }

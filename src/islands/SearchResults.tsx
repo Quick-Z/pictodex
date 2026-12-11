@@ -10,6 +10,7 @@ import { getParam, getParams, setParams, readList } from "../lib/url";
 import { pushSearchHistory } from "../lib/store/ui";
 import { licenseGroup } from "../lib/license";
 import { settings } from "../lib/store/settings";
+import { withBase } from "../lib/base";
 
 interface Props {
   locale: Locale;
@@ -152,7 +153,7 @@ export default function SearchResults({ locale }: Props) {
       <li key={`${hit.prefix}:${hit.name}`}>
         <div class="flex min-w-0 items-center gap-2 rounded-cell border border-transparent p-1 u-hover hover:border-border hover:bg-bg-subtle">
           <a
-            href={`${locale === "zh" ? "/zh" : ""}/icons/${hit.prefix}/${hit.name}`}
+            href={withBase(locale === "zh" ? `/zh/icons/${hit.prefix}/${hit.name}` : `/icons/${hit.prefix}/${hit.name}`)}
             class="flex min-w-0 flex-1 items-center gap-2 rounded-control focus-ring"
             title={`${hit.prefix}:${hit.name}`}
           >
@@ -264,7 +265,7 @@ export default function SearchResults({ locale }: Props) {
                     <h2 class="text-small font-semibold text-text">
                       {collectionName(prefix)} <span class="text-caption font-normal text-tertiary">{items.length}</span>
                     </h2>
-                    <a href={`${locale === "zh" ? "/zh" : ""}/icons/${prefix}`} class="rounded-control text-caption text-accent u-hover hover:underline focus-ring">
+                    <a href={withBase(locale === "zh" ? `/zh/icons/${prefix}` : `/icons/${prefix}`)} class="rounded-control text-caption text-accent u-hover hover:underline focus-ring">
                       {t(locale, "actions.viewAll")}
                     </a>
                   </div>

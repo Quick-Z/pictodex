@@ -5,7 +5,8 @@ import tailwindcss from "@tailwindcss/vite";
 import { fileURLToPath } from "node:url";
 import { buildSitemaps } from "./scripts/build-sitemap.ts";
 
-const SITE = "https://pictodex.dev";
+const SITE = process.env.SITE_URL || "https://pictodex.dev";
+const BASE = process.env.BASE_PATH || "/";
 
 /**
  * Static-first build. No adapter, no server runtime.
@@ -15,6 +16,7 @@ const SITE = "https://pictodex.dev";
  */
 export default defineConfig({
   site: SITE,
+  base: BASE,
   output: "static",
   trailingSlash: "never",
   build: {
@@ -27,7 +29,7 @@ export default defineConfig({
       name: "pictodex-sitemap",
       hooks: {
         "astro:build:done": ({ dir }) => {
-          buildSitemaps(fileURLToPath(dir), SITE);
+          buildSitemaps(fileURLToPath(dir), SITE, BASE);
         },
       },
     },

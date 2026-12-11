@@ -1,4 +1,5 @@
 import type { SearchableIcon } from "../search/engine";
+import { asset } from "../base";
 
 export interface GlobalHit {
   prefix: string;
@@ -45,7 +46,7 @@ function degrade(error?: Error): void {
   worker = null;
   for (const entry of pending.values()) entry.reject(error ?? new Error("search worker failed"));
   pending.clear();
-  if (loadedUrl && !fallback) void loadFallback(loadedUrl).finally(settleReady);
+  if (loadedUrl && !fallback) void loadFallback(asset(loadedUrl)).finally(settleReady);
   else settleReady();
 }
 
@@ -75,7 +76,7 @@ function spawn(url: string): Worker | null {
       }
     };
     instance.onerror = () => degrade(new Error("search worker crashed"));
-    instance.postMessage({ type: "load", url });
+    instance.postMessage({ type: "load", url: asset(url) });
     return instance;
   } catch {
     return null;

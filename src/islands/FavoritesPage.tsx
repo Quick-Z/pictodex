@@ -12,6 +12,7 @@ import { parseRef } from "../lib/store/bag";
 import { loadIconsByRef } from "../lib/data.client";
 import type { ChunkIcon } from "../lib/types";
 import { collections } from "../generated/collections";
+import { withBase } from "../lib/base";
 
 interface Props {
   locale: Locale;
@@ -82,7 +83,7 @@ export default function FavoritesPage({ locale }: Props) {
               const collection = collections.find((item) => item.prefix === prefix);
               return (
                 <li key={prefix} class="flex items-center justify-between gap-2 rounded-cell border border-border p-3">
-                  <a href={`${locale === "zh" ? "/zh" : ""}/icons/${prefix}`} class="rounded-control text-body text-text u-hover hover:text-accent focus-ring">
+                  <a href={withBase(locale === "zh" ? `/zh/icons/${prefix}` : `/icons/${prefix}`)} class="rounded-control text-body text-text u-hover hover:text-accent focus-ring">
                     {collection?.name ?? prefix}
                   </a>
                   <button type="button" class="rounded-control text-caption text-tertiary u-hover hover:text-danger focus-ring" onClick={() => toggleFavoriteCollection(prefix)}>
@@ -105,7 +106,7 @@ export default function FavoritesPage({ locale }: Props) {
             return (
               <section key={prefix}>
                 <h2 class="text-h2 text-text">
-                  <a href={`${locale === "zh" ? "/zh" : ""}/icons/${prefix}`} class="rounded-control u-hover hover:text-accent focus-ring">
+                  <a href={withBase(locale === "zh" ? `/zh/icons/${prefix}` : `/icons/${prefix}`)} class="rounded-control u-hover hover:text-accent focus-ring">
                     {collection?.name ?? prefix}
                   </a>{" "}
                   <span class="text-caption font-normal text-tertiary">{names.length}</span>
@@ -116,7 +117,7 @@ export default function FavoritesPage({ locale }: Props) {
                     return (
                       <li key={name} class="group relative">
                         <a
-                          href={`${locale === "zh" ? "/zh" : ""}/icons/${prefix}/${name}`}
+                          href={withBase(locale === "zh" ? `/zh/icons/${prefix}/${name}` : `/icons/${prefix}/${name}`)}
                           class="icon-tile u-hover focus-ring !h-[76px] !w-full flex-col gap-1"
                           data-named="true"
                           title={name}

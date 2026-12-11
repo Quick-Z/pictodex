@@ -1,5 +1,6 @@
 import { useEffect, useState } from "preact/hooks";
 import { t, type Locale } from "../lib/i18n";
+import { asset, withBase } from "../lib/base";
 import {
   bag,
   bagCount,
@@ -63,7 +64,11 @@ export default function AppRoot({ locale }: Props) {
 
   // Remember the last visited icon sets for the home page.
   useEffect(() => {
-    const match = window.location.pathname.match(/^\/(?:zh\/)?icons\/([^/]+)\/?$/);
+    const base = document.querySelector('meta[name="app-base"]')?.getAttribute("content") ?? "/";
+    const path = window.location.pathname.startsWith(base)
+      ? window.location.pathname.slice(base.replace(/\/$/, "").length)
+      : window.location.pathname;
+    const match = path.match(/^\/(?:zh\/)?icons\/([^/]+)\/?$/);
     if (!match?.[1]) return;
     try {
       const key = "pictodex:recent-collections";
@@ -104,7 +109,7 @@ export default function AppRoot({ locale }: Props) {
   useEffect(() => {
     if (!("serviceWorker" in navigator) || !import.meta.env.PROD) return;
     navigator.serviceWorker
-      .register("/sw.js")
+      .register(asset("/sw.js"))
       .then((registration) => {
         if (registration.waiting) pendingUpdate.value = true;
         registration.addEventListener("updatefound", () => {
@@ -285,7 +290,7 @@ export default function AppRoot({ locale }: Props) {
                   )}
                 </div>
                 <a
-                  href={`${locale === "zh" ? "/zh" : ""}/bag`}
+                  href={withBase(locale === "zh" ? "/zh/bag" : "/bag")}
                   class="inline-flex h-8 items-center rounded-control px-2 text-small text-secondary u-hover hover:bg-bg-hover focus-ring"
                 >
                   {t(locale, "actions.open")}
