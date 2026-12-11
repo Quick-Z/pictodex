@@ -61,7 +61,8 @@ async function descriptorFromSvg(svg: string): Promise<Uint8Array> {
         const alpha = data[(y * info.width + x) * info.channels + 3]! / 255;
         const cx = Math.min(GRID - 1, Math.floor((x / info.width) * GRID));
         const cy = Math.min(GRID - 1, Math.floor((y / info.height) * GRID));
-        grid[cy * GRID + cx] += alpha;
+        const cell = cy * GRID + cx;
+        grid[cell] = (grid[cell] ?? 0) + alpha;
       }
     }
   } catch {

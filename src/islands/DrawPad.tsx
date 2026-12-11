@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { t, type Locale } from "../lib/i18n";
 import { shapeIndex } from "../generated/shapes";
 import { loadIconsByRef } from "../lib/data.client";
@@ -129,7 +129,8 @@ export default function DrawPad({ locale, onClose }: Props) {
         const alpha = data[(y * CANVAS + x) * 4 + 3]! / 255;
         const cx = Math.min(7, Math.floor((x / CANVAS) * 8));
         const cy = Math.min(7, Math.floor((y / CANVAS) * 8));
-        grid[cy * 8 + cx] += alpha;
+        const index = cy * 8 + cx;
+        grid[index] = (grid[index] ?? 0) + alpha;
       }
     }
     const descriptor = normalizeGrid(grid, CANVAS * CANVAS);

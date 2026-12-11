@@ -27,6 +27,9 @@ jobs:
       - name: Build icon data
         run: pnpm data
 
+      - name: Build shape features
+        run: pnpm shapes
+
       - name: Unit tests
         run: pnpm test
 

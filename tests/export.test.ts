@@ -5,7 +5,6 @@ import {
   shareBag,
 } from "../src/lib/export/bag";
 import type { ChunkIcon } from "../src/lib/types";
-import type { Customization } from "../src/lib/formats/customize";
 
 const icons: { prefix: string; icon: ChunkIcon }[] = [
   {
