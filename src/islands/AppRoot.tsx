@@ -311,7 +311,7 @@ export default function AppRoot({ locale }: Props) {
       )}
 
       {message && (
-        <div class="fixed inset-x-0 bottom-20 z-50 flex justify-center px-4">
+        <div class="fixed inset-x-0 bottom-20 z-[80] flex justify-center px-4">
           <div class="flex items-center gap-2 rounded-control bg-[var(--inverse-bg)] px-3 py-2 text-small text-[var(--inverse-text)] shadow-[var(--shadow-popover)]">
             <span>{message.message}</span>
             {message.actionLabel && (
