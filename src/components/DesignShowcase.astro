@@ -1,0 +1,266 @@
+---
+import Button from "./ui/Button.astro";
+import SearchField from "./ui/SearchField.astro";
+import Chip from "./ui/Chip.astro";
+import Segmented from "./ui/Segmented.astro";
+import ColorPicker from "./ui/ColorPicker.astro";
+import Slider from "./ui/Slider.astro";
+import CodeBlock from "./ui/CodeBlock.astro";
+import Tooltip from "./ui/Tooltip.astro";
+import IconTile from "./ui/IconTile.astro";
+import Icon from "./ui/Icon.astro";
+import EmptyState from "./ui/EmptyState.astro";
+import { collectionSamples } from "../generated/collections";
+import { localePath, t, type Locale } from "../lib/i18n";
+
+interface Props {
+  locale: Locale;
+  idPrefix: string;
+}
+
+const { locale, idPrefix } = Astro.props;
+
+const samples = collectionSamples.lucide ?? [];
+const icons = samples.slice(0, 6);
+const sectionClass = "border-t border-border px-4 py-6 sm:px-6";
+const headingClass = "text-h2 text-text";
+const noteClass = "mt-1 text-caption text-tertiary";
+
+const codeSample = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <path fill="none" stroke="currentColor" stroke-width="2"
+    d="M5 12h14m-7-7l7 7l-7 7"/>
+</svg>`;
+---
+
+<div class="divide-y divide-border">
+  <section class={sectionClass}>
+    <h2 class={headingClass}>{t(locale, "design.colors")}</h2>
+    <p class={noteClass}>Tokens live in src/styles/tokens.css and swap with data-theme.</p>
+    <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+      {
+        [
+          ["--bg", "bg"],
+          ["--bg-subtle", "bg-subtle"],
+          ["--bg-hover", "bg-hover"],
+          ["--border", "border"],
+          ["--border-strong", "border-strong"],
+          ["--text", "text"],
+          ["--text-secondary", "text-secondary"],
+          ["--text-tertiary", "text-tertiary"],
+          ["--accent", "accent"],
+          ["--accent-subtle", "accent-subtle"],
+          ["--success", "success"],
+          ["--danger", "danger"],
+          ["--warning", "warning"],
+        ].map(([token, name]) => (
+          <div class="rounded-cell border border-border p-2">
+            <div class="h-10 rounded-control border border-border" style={`background:var(${token})`} />
+            <p class="mt-2 font-mono text-caption text-text">{name}</p>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class={sectionClass}>
+    <h2 class={headingClass}>{t(locale, "design.typography")}</h2>
+    <div class="mt-4 space-y-2">
+      <p class="text-display text-text">Display 32/40</p>
+      <p class="text-h1 text-text">H1 24/32</p>
+      <p class="text-h2 text-text">H2 18/26</p>
+      <p class="text-body text-text">Body 14/22 — The quick brown fox jumps over the lazy dog.</p>
+      <p class="text-small text-secondary">Small 13/20 — secondary information and labels.</p>
+      <p class="text-caption text-tertiary">Caption 12/16 — counters and grid labels.</p>
+      <p class="font-mono text-code text-text">lucide:arrow-right</p>
+    </div>
+  </section>
+
+  <section class={sectionClass}>
+    <h2 class={headingClass}>{t(locale, "design.buttons")}</h2>
+    <div class="mt-4 flex flex-wrap items-center gap-2">
+      <Button variant="primary" icon="copy" label="Copy SVG" />
+      <Button variant="secondary" icon="download" label="Download" />
+      <Button variant="ghost" icon="external-link" label="GitHub" />
+      <Button variant="icon" size="md" icon="heart" ariaLabel="Favorite" />
+      <Button variant="primary" size="sm" label="Small" />
+      <Button variant="primary" size="lg" label="Large" />
+      <Button variant="secondary" disabled label="Disabled" />
+    </div>
+  </section>
+
+  <section class={sectionClass}>
+    <h2 class={headingClass}>{t(locale, "design.search")}</h2>
+    <div class="mt-4 grid gap-3 lg:grid-cols-2">
+      <SearchField
+        action={localePath(locale, "/search")}
+        placeholder={t(locale, "nav.search")}
+        ariaLabel={t(locale, "nav.search")}
+      />
+      <SearchField
+        action={localePath(locale, "/search")}
+        placeholder={t(locale, "collection.search", { name: "Lucide" })}
+        ariaLabel={t(locale, "nav.search")}
+        scope="Lucide"
+        size="hero"
+      />
+    </div>
+  </section>
+
+  <section class={sectionClass}>
+    <h2 class={headingClass}>{t(locale, "design.filters")}</h2>
+    <div class="mt-4 flex flex-wrap items-center gap-2">
+      <Chip label="All" count={16562} pressed />
+      <Chip label="Arrows" count={1204} />
+      <Chip label="Files" count={869} />
+      <Chip label="Stroke" count={4200} pressed />
+      <Chip label="Attribution" count={312} />
+    </div>
+  </section>
+
+  <section class={sectionClass}>
+    <h2 class={headingClass}>{t(locale, "design.segmented")}</h2>
+    <div class="mt-4 flex flex-wrap items-center gap-3">
+      <Segmented
+        name={`${idPrefix}-density`}
+        label={t(locale, "grid.density")}
+        options={[
+          { value: "s", label: "S" },
+          { value: "m", label: "M" },
+          { value: "l", label: "L" },
+        ]}
+        value="m"
+      />
+      <Segmented
+        name={`${idPrefix}-bg`}
+        label="Preview background"
+        options={[
+          { value: "light", label: "Light" },
+          { value: "dark", label: "Dark" },
+          { value: "checker", label: "Checker" },
+        ]}
+      />
+    </div>
+  </section>
+
+  <section class={sectionClass}>
+    <h2 class={headingClass}>{t(locale, "design.colorPicker")}</h2>
+    <div class="mt-4">
+      <ColorPicker label={t(locale, "design.colorPicker")} />
+    </div>
+  </section>
+
+  <section class={sectionClass}>
+    <h2 class={headingClass}>{t(locale, "design.slider")}</h2>
+    <div class="mt-4 max-w-md space-y-3">
+      <Slider id={`${idPrefix}-size`} label="Size" value={24} min={8} max={64} />
+      <Slider id={`${idPrefix}-stroke`} label="Stroke" value={2} min={1} max={4} step={0.25} />
+    </div>
+  </section>
+
+  <section class={sectionClass}>
+    <h2 class={headingClass}>{t(locale, "design.code")}</h2>
+    <div class="mt-4">
+      <CodeBlock code={codeSample} language="svg" label={t(locale, "actions.copy")} />
+    </div>
+  </section>
+
+  <section class={sectionClass}>
+    <h2 class={headingClass}>{t(locale, "design.tooltip")}</h2>
+    <div class="mt-4 flex items-center gap-6">
+      <Tooltip label="Copy SVG (C)">
+        <Button variant="icon" icon="copy" ariaLabel="Copy" />
+      </Tooltip>
+      <Tooltip label="Add to bag (B)" placement="bottom">
+        <Button variant="icon" icon="shopping-bag" ariaLabel="Add to bag" />
+      </Tooltip>
+    </div>
+  </section>
+
+  <section class={sectionClass}>
+    <h2 class={headingClass}>{t(locale, "design.toast")}</h2>
+    <div class="mt-4">
+      <span class="toast" role="status">
+        <Icon name="check" size={16} />
+        Copied lucide:arrow-right · React component
+      </span>
+    </div>
+  </section>
+
+  <section class={sectionClass}>
+    <h2 class={headingClass}>{t(locale, "design.overlays")}</h2>
+    <div class="mt-4 flex flex-wrap gap-2">
+      <button
+        type="button"
+        class="inline-flex h-8 items-center rounded-control border border-border-strong px-3 text-small text-text u-hover hover:bg-bg-hover focus-ring"
+        data-dialog-open={`${idPrefix}-dialog`}
+      >
+        Dialog
+      </button>
+      <button
+        type="button"
+        class="inline-flex h-8 items-center rounded-control border border-border-strong px-3 text-small text-text u-hover hover:bg-bg-hover focus-ring"
+        data-dialog-open={`${idPrefix}-drawer`}
+      >
+        Drawer
+      </button>
+    </div>
+  </section>
+
+  <section class={sectionClass}>
+    <h2 class={headingClass}>{t(locale, "design.skeleton")}</h2>
+    <div class="mt-4 flex items-center gap-1" aria-hidden="true">
+      <span class="skeleton h-[56px] w-[56px]"></span>
+      <span class="skeleton h-[56px] w-[56px]"></span>
+      <span class="skeleton h-[56px] w-[56px]"></span>
+      <span class="skeleton h-[56px] w-[56px]"></span>
+      <span class="skeleton h-[56px] w-[56px]"></span>
+    </div>
+    <p class={noteClass}>Same dimensions as the real cells, so nothing shifts on load.</p>
+  </section>
+
+  <section class={sectionClass}>
+    <h2 class={headingClass}>{t(locale, "design.empty")}</h2>
+    <div class="mt-2 rounded-cell border border-dashed border-border">
+      <EmptyState
+        icon="search"
+        title="Nothing found"
+        description="No icons match “xyz”. Try another keyword or clear the filters."
+        actionLabel="Clear filters"
+        actionHref={localePath(locale, "/collections")}
+      />
+    </div>
+  </section>
+
+  <section class={sectionClass}>
+    <h2 class={headingClass}>{t(locale, "design.tiles")}</h2>
+    <div class="mt-4 space-y-4">
+      <div class="flex flex-wrap items-center gap-1">
+        {icons.map((icon) => (
+          <IconTile name={icon.name} body={icon.body} width={24} height={24} density="s" />
+        ))}
+        <span class="text-caption text-tertiary">small · 56px</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-1">
+        {icons.map((icon, index) => (
+          <IconTile
+            name={icon.name}
+            body={icon.body}
+            width={24}
+            height={24}
+            density="m"
+            selected={index === 1}
+            inBag={index === 2}
+            label={`${icon.name}, Lucide icon`}
+          />
+        ))}
+        <span class="text-caption text-tertiary">medium · selected · in bag</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-1">
+        {icons.slice(0, 3).map((icon) => (
+          <IconTile name={icon.name} body={icon.body} width={24} height={24} density="l" showName />
+        ))}
+        <span class="text-caption text-tertiary">large · named</span>
+      </div>
+    </div>
+  </section>
+</div>

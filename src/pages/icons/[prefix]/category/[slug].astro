@@ -1,0 +1,25 @@
+---
+import Base from "../../../../layouts/Base.astro";
+import CollectionView from "../../../../components/CollectionView.astro";
+import { getCollections, getMeta } from "../../../../lib/data.server";
+
+export function getStaticPaths() {
+  return getCollections().flatMap((collection) => {
+    const meta = getMeta(collection.prefix);
+    return meta.categories.map((category) => ({
+      params: { prefix: collection.prefix, slug: category.slug },
+    }));
+  });
+}
+
+const prefix = Astro.params.prefix!;
+const slug = Astro.params.slug!;
+const meta = getMeta(prefix);
+const category = meta.categories.find((item) => item.slug === slug);
+const count = category?.count ?? 0;
+const title = `${slug[0]!.toUpperCase()}${slug.slice(1)} Icons – ${meta.name} (${count} icons)`;
+const description = `Browse ${count} ${slug} icons in ${meta.name} (${meta.license.title}). Copy SVG, React, Vue or Svelte code for any icon.`;
+---
+<Base locale="en" path={`/icons/${prefix}/category/${slug}`} title={title} description={description} ogImage={`/og/${prefix}.png`}>
+  <CollectionView locale="en" prefix={prefix} category={slug} />
+</Base>

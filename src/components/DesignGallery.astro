@@ -1,0 +1,120 @@
+---
+import DesignShowcase from "./DesignShowcase.astro";
+import Icon from "./ui/Icon.astro";
+import Button from "./ui/Button.astro";
+import { t, type Locale } from "../lib/i18n";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const wrapper =
+  "overflow-hidden rounded-panel border border-border bg-bg text-text";
+---
+
+<div class="mx-auto max-w-[var(--content-max)] px-4 py-8">
+  <div class="max-w-3xl pb-6">
+    <h1 class="text-h1 text-text">{t(locale, "design.title")}</h1>
+    <p class="mt-1 text-body text-secondary">{t(locale, "design.intro")}</p>
+  </div>
+
+  <div class="grid gap-6 xl:grid-cols-2">
+    <div class={wrapper} data-theme="light">
+      <p class="border-b border-border bg-bg-subtle px-4 py-2 text-caption text-tertiary">
+        Light theme
+      </p>
+      <DesignShowcase locale={locale} idPrefix="light" />
+    </div>
+    <div class={wrapper} data-theme="dark">
+      <p class="border-b border-border bg-bg-subtle px-4 py-2 text-caption text-tertiary">
+        Dark theme
+      </p>
+      <DesignShowcase locale={locale} idPrefix="dark" />
+    </div>
+  </div>
+
+  {
+    ["light", "dark"].map((theme) => (
+      <>
+        <dialog id={`${theme}-dialog`} class="sheet" data-theme={theme} aria-labelledby={`${theme}-dialog-title`}>
+          <div class="flex items-start justify-between gap-4 p-5">
+            <div>
+              <h2 id={`${theme}-dialog-title`} class="text-h2 text-text">
+                Dialog title
+              </h2>
+              <p class="mt-1 text-small text-secondary">
+                Esc or a click on the 40% backdrop closes it. Focus is trapped while open.
+              </p>
+            </div>
+            <Button variant="icon" size="sm" icon="x" ariaLabel="Close" data-dialog-close />
+          </div>
+          <div class="flex justify-end gap-2 border-t border-border p-4">
+            <Button variant="ghost" label="Cancel" data-dialog-close />
+            <Button variant="primary" label="Confirm" data-dialog-close />
+          </div>
+        </dialog>
+
+        <dialog id={`${theme}-drawer`} class="drawer" data-theme={theme} aria-labelledby={`${theme}-drawer-title`}>
+          <div class="flex h-full flex-col">
+            <div class="flex items-center justify-between border-b border-border px-4 py-3">
+              <h2 id={`${theme}-drawer-title`} class="text-h2 text-text">
+                Details
+              </h2>
+              <Button variant="icon" size="sm" icon="x" ariaLabel="Close" data-dialog-close />
+            </div>
+            <div class="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
+              <span class="inline-flex h-24 w-24 items-center justify-center rounded-panel border border-border bg-bg-subtle">
+                <Icon name="sparkles" size={32} />
+              </span>
+              <p class="text-small text-secondary">
+                Mobile drawer: three snap points (collapsed, half, full).
+              </p>
+              <Button variant="primary" size="lg" icon="copy" label="Copy SVG" />
+            </div>
+          </div>
+        </dialog>
+      </>
+    ))
+  }
+</div>
+
+<script is:inline>
+  document.addEventListener("click", (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+
+    const opener = target.closest("[data-dialog-open]");
+    if (opener) {
+      const dialog = document.getElementById(opener.getAttribute("data-dialog-open") || "");
+      if (dialog && "showModal" in dialog) dialog.showModal();
+      return;
+    }
+
+    const closer = target.closest("[data-dialog-close]");
+    if (closer) {
+      const dialog = closer.closest("dialog");
+      if (dialog) dialog.close();
+      return;
+    }
+
+    if (target instanceof HTMLDialogElement && event.target === target) {
+      target.close();
+    }
+  });
+
+  document.addEventListener("click", async (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const button = target.closest("[data-copy-button]");
+    if (!button) return;
+    const block = button.closest("div")?.parentElement;
+    const code = block?.querySelector("pre code")?.textContent || "";
+    try {
+      await navigator.clipboard.writeText(code);
+      button.querySelector("span").textContent = "Copied";
+    } catch {
+      button.querySelector("span").textContent = "Copy failed";
+    }
+  });
+</script>

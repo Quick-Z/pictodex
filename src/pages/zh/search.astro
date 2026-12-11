@@ -1,0 +1,9 @@
+---
+import Base from "../../layouts/Base.astro";
+import SearchResults from "../../islands/SearchResults";
+import { t } from "../../lib/i18n";
+---
+
+<Base locale="zh" path="/search" title={`${t("zh", "search.title")} — ${t("zh", "site.name")}`} description={t("zh", "site.description")} noindex>
+  <SearchResults locale="zh" client:idle />
+</Base>

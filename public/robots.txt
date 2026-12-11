@@ -1,0 +1,14 @@
+User-agent: *
+Allow: /
+Disallow: /search
+Disallow: /bag
+Disallow: /favorites
+Disallow: /settings
+Disallow: /zh/search
+Disallow: /zh/bag
+Disallow: /zh/favorites
+Disallow: /zh/settings
+Disallow: /design
+Disallow: /zh/design
+
+Sitemap: https://pictodex.dev/sitemap-index.xml

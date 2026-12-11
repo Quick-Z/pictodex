@@ -1,0 +1,75 @@
+---
+import Icon from "./Icon.astro";
+import type { UiIconName } from "../../lib/ui-icons";
+
+interface Props {
+  variant?: "primary" | "secondary" | "ghost" | "icon";
+  size?: "sm" | "md" | "lg";
+  href?: string;
+  type?: "button" | "submit" | "reset";
+  icon?: UiIconName;
+  iconRight?: UiIconName;
+  label?: string;
+  ariaLabel?: string;
+  disabled?: boolean;
+  class?: string;
+  title?: string;
+}
+
+const {
+  variant = "secondary",
+  size = "md",
+  href,
+  type = "button",
+  icon,
+  iconRight,
+  label,
+  ariaLabel,
+  disabled = false,
+  class: className = "",
+  title,
+  ...rest
+} = Astro.props as Props & Record<string, unknown>;
+
+const sizes: Record<string, string> = {
+  sm: "h-7 px-2.5 gap-1 text-small",
+  md: "h-8 px-3 gap-1.5 text-small",
+  lg: "h-9 px-4 gap-2 text-body",
+};
+
+const iconSizes: Record<string, string> = {
+  sm: "h-7 w-7",
+  md: "h-8 w-8",
+  lg: "h-9 w-9",
+};
+
+const variants: Record<string, string> = {
+  primary:
+    "bg-accent text-on-accent hover:opacity-90 border border-transparent",
+  secondary:
+    "bg-bg text-text border border-border-strong hover:bg-bg-hover",
+  ghost: "bg-transparent text-secondary hover:bg-bg-hover border border-transparent",
+  icon: "bg-transparent text-secondary hover:bg-bg-hover hover:text-text border border-transparent",
+};
+
+const classes = [
+  "inline-flex items-center justify-center rounded-control u-hover focus-ring select-none whitespace-nowrap",
+  variant === "icon" ? iconSizes[size] : sizes[size],
+  variants[variant],
+  disabled ? "pointer-events-none opacity-50" : "",
+  className,
+]
+  .filter(Boolean)
+  .join(" ");
+
+const Tag = href ? "a" : "button";
+const attrs = href
+  ? { href }
+  : { type, disabled: disabled || undefined };
+---
+
+<Tag class={classes} aria-label={ariaLabel} title={title} {...rest} {...attrs}>
+  {icon && <Icon name={icon} size={16} />}
+  {label && <span>{label}</span>}
+  {iconRight && <Icon name={iconRight} size={16} />}
+</Tag>

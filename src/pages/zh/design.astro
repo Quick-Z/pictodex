@@ -1,0 +1,15 @@
+---
+import Base from "../../layouts/Base.astro";
+import DesignGallery from "../../components/DesignGallery.astro";
+import { t } from "../../lib/i18n";
+---
+
+<Base
+  locale="zh"
+  path="/design"
+  title={`${t("zh", "design.title")} — ${t("zh", "site.name")}`}
+  description={t("zh", "design.intro")}
+  noindex
+>
+  <DesignGallery locale="zh" />
+</Base>

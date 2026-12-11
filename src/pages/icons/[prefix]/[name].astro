@@ -1,0 +1,16 @@
+---
+import IconPageView from "../../../components/IconPageView.astro";
+import { getCollections, iconPageIcons } from "../../../lib/data.server";
+
+export function getStaticPaths() {
+  return getCollections().flatMap((collection) =>
+    iconPageIcons(collection.prefix).map((icon) => ({
+      params: { prefix: collection.prefix, name: icon.name },
+    })),
+  );
+}
+
+const prefix = Astro.params.prefix!;
+const name = Astro.params.name!;
+---
+<IconPageView locale="en" prefix={prefix} name={name} />

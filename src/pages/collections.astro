@@ -1,0 +1,14 @@
+---
+import Base from "../layouts/Base.astro";
+import CollectionListView from "../components/CollectionListView.astro";
+import { t } from "../lib/i18n";
+---
+
+<Base
+  locale="en"
+  path="/collections"
+  title={`${t("en", "nav.collections")} — ${t("en", "site.name")}`}
+  description={t("en", "site.description")}
+>
+  <CollectionListView locale="en" />
+</Base>

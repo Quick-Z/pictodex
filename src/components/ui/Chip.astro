@@ -1,0 +1,24 @@
+---
+interface Props {
+  label: string;
+  count?: number;
+  pressed?: boolean;
+  href?: string;
+  class?: string;
+}
+
+const { label, count, pressed = false, href, class: className = "" } = Astro.props;
+const Tag = href ? "a" : "button";
+const attrs = href
+  ? { href }
+  : { type: "button" as const, "aria-pressed": pressed };
+---
+
+<Tag class:list={["chip u-hover focus-ring", className]} {...attrs}>
+  <span>{label}</span>
+  {count !== undefined && (
+    <span class:list={["text-caption", pressed ? "opacity-80" : "text-tertiary"]}>
+      {count.toLocaleString("en-US")}
+    </span>
+  )}
+</Tag>

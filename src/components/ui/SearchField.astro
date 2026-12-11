@@ -1,0 +1,62 @@
+---
+import Icon from "./Icon.astro";
+
+interface Props {
+  placeholder: string;
+  action: string;
+  value?: string;
+  size?: "topbar" | "hero";
+  /** Optional scope chip, e.g. "Lucide" on a collection page (F-SR-02). */
+  scope?: string;
+  ariaLabel: string;
+  class?: string;
+}
+
+const {
+  placeholder,
+  action,
+  value = "",
+  size = "topbar",
+  scope,
+  ariaLabel,
+  class: className = "",
+} = Astro.props;
+
+const height = size === "hero" ? "h-12" : "h-10";
+---
+
+<form
+  action={action}
+  method="get"
+  role="search"
+  class:list={[
+    "relative flex w-full items-center gap-2 rounded-control border border-border-strong bg-bg-subtle pl-3 pr-2 u-hover focus-within:border-accent",
+    height,
+    className,
+  ]}
+>
+  <Icon name="search" size={16} class="shrink-0 text-tertiary" />
+
+  {
+    scope && (
+      <span class="inline-flex h-6 shrink-0 items-center gap-1 rounded-control border border-border bg-bg px-1.5 text-caption text-secondary">
+        {scope}
+        <Icon name="x" size={12} class="text-tertiary" />
+      </span>
+    )
+  }
+
+  <input
+    type="search"
+    name="q"
+    value={value}
+    placeholder={placeholder}
+    aria-label={ariaLabel}
+    enterkeyhint="search"
+    autocomplete="off"
+    spellcheck="false"
+    class="min-w-0 flex-1 bg-transparent text-body text-text outline-none placeholder:text-tertiary [&::-webkit-search-cancel-button]:hidden"
+  />
+
+  <span class="kbd hidden shrink-0 sm:inline-flex" aria-hidden="true">/</span>
+</form>

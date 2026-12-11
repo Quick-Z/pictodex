@@ -1,0 +1,52 @@
+---
+import HomeCollections from "../islands/HomeCollections";
+import { collections, totals } from "../generated/collections";
+import { slugify } from "../lib/names";
+import { localePath, t, type Locale } from "../lib/i18n";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<section class="mx-auto max-w-[var(--content-max)] px-4 py-8">
+  <nav class="mb-4 text-caption text-tertiary" aria-label="Breadcrumb">
+    <a href={localePath(locale, "/")} class="rounded-control u-hover hover:text-text focus-ring">
+      {t(locale, "site.name")}
+    </a>
+    <span class="px-1.5" aria-hidden="true">/</span>
+    <span class="text-secondary">{t(locale, "nav.collections")}</span>
+  </nav>
+
+  <div class="flex flex-wrap items-end justify-between gap-3 pb-6">
+    <div>
+      <h1 class="text-h1 text-text">{t(locale, "nav.collections")}</h1>
+      <p class="mt-1 text-small text-secondary">
+        {t(locale, "home.statCollections", { n: totals.collections })}
+        <span class="text-tertiary"> · </span>
+        {t(locale, "home.statIcons", { n: totals.icons.toLocaleString("en-US") })}
+      </p>
+    </div>
+    <a
+      href={localePath(locale, "/")}
+      class="rounded-control text-small text-secondary u-hover hover:text-text focus-ring"
+    >
+      {t(locale, "actions.close")}
+    </a>
+  </div>
+
+  <h2 class="sr-only">{locale === "zh" ? "全部图标集" : "All icon sets"}</h2>
+  <HomeCollections locale={locale} client:idle />
+
+  <div class="mt-8 flex flex-wrap items-center gap-2 border-t border-border pt-4">
+    <span class="text-caption text-tertiary">{t(locale, "collection.categories")}:</span>
+    {[...new Set(collections.map((collection) => collection.category).filter(Boolean))].map((category) => (
+      <a href={localePath(locale, `/collections/${slugify(category)}`)} class="chip u-hover focus-ring">
+        {category}
+      </a>
+    ))}
+  </div>
+
+</section>

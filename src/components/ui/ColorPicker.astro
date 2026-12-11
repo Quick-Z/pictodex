@@ -1,0 +1,50 @@
+---
+import Icon from "./Icon.astro";
+
+interface Props {
+  value?: string;
+  label?: string;
+}
+
+const { value = "18181b", label = "Color" } = Astro.props;
+
+const presets = [
+  { token: "--text", name: "Theme", swatch: "var(--text)" },
+  { token: "--swatch-zinc", name: "Zinc", swatch: "var(--swatch-zinc)" },
+  { token: "--swatch-slate", name: "Slate", swatch: "var(--swatch-slate)" },
+  { token: "--swatch-indigo", name: "Indigo", swatch: "var(--swatch-indigo)" },
+  { token: "--swatch-violet", name: "Violet", swatch: "var(--swatch-violet)" },
+  { token: "--swatch-sky", name: "Sky", swatch: "var(--swatch-sky)" },
+  { token: "--swatch-emerald", name: "Emerald", swatch: "var(--swatch-emerald)" },
+  { token: "--swatch-amber", name: "Amber", swatch: "var(--swatch-amber)" },
+  { token: "--swatch-rose", name: "Rose", swatch: "var(--swatch-rose)" },
+];
+---
+
+<div class="flex flex-wrap items-center gap-2" role="group" aria-label={label}>
+  {
+    presets.map((preset, index) => (
+      <button
+        type="button"
+        class="h-8 w-8 rounded-full border border-border u-hover focus-ring"
+        style={`background:${preset.swatch}`}
+        data-swatch={preset.token}
+        aria-label={preset.name}
+        aria-pressed={index === 0 ? "true" : "false"}
+      />
+    ))
+  }
+
+  <div class="flex h-8 items-center rounded-control border border-border-strong bg-bg px-2">
+    <span class="text-small text-tertiary" aria-hidden="true">#</span>
+    <input
+      type="text"
+      value={value}
+      maxlength="8"
+      aria-label="Hex color"
+      spellcheck="false"
+      class="w-20 bg-transparent font-mono text-code text-text outline-none"
+    />
+    <Icon name="check" size={14} class="text-tertiary" />
+  </div>
+</div>

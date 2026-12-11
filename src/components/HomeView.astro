@@ -1,0 +1,46 @@
+---
+import SearchField from "./ui/SearchField.astro";
+import HomeCollections from "../islands/HomeCollections";
+import { totals } from "../generated/collections";
+import { localePath, t, type Locale } from "../lib/i18n";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+
+---
+
+<section class="mx-auto max-w-[var(--content-max)] px-4">
+  <div class="mx-auto flex max-w-2xl flex-col items-center gap-4 py-12 text-center sm:py-16">
+    <h1 class="text-display text-text">{t(locale, "site.tagline")}</h1>
+    <p class="max-w-xl text-body text-secondary">{t(locale, "site.description")}</p>
+    <div class="w-full max-w-xl pt-2">
+      <SearchField
+        action={localePath(locale, "/search")}
+        placeholder={t(locale, "home.placeholder")}
+        ariaLabel={t(locale, "nav.search")}
+        size="hero"
+      />
+    </div>
+    <p class="flex items-center gap-2 text-caption text-tertiary">
+      <span>{t(locale, "home.statCollections", { n: totals.collections })}</span>
+      <span aria-hidden="true">·</span>
+      <span>{t(locale, "home.statIcons", { n: totals.icons.toLocaleString("en-US") })}</span>
+    </p>
+  </div>
+
+  <div class="flex items-end justify-between gap-4 pb-3">
+    <h2 class="text-h2 text-text">{t(locale, "home.collectionsHeading")}</h2>
+    <a
+      href={localePath(locale, "/collections")}
+      class="rounded-control text-small text-secondary u-hover hover:text-text focus-ring"
+    >
+      {t(locale, "actions.viewAll")}
+    </a>
+  </div>
+
+  <HomeCollections locale={locale} client:idle />
+
+</section>

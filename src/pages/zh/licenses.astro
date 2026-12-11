@@ -1,0 +1,9 @@
+---
+import Base from "../../layouts/Base.astro";
+import LicensesView from "../../components/LicensesView.astro";
+import { t } from "../../lib/i18n";
+---
+
+<Base locale="zh" path="/licenses" title={`许可证说明 — ${t("zh", "site.name")}`} description="Pictodex 如何处理图标许可证、署名与商业使用。">
+  <LicensesView locale="zh" />
+</Base>

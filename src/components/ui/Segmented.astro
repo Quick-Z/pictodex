@@ -1,0 +1,31 @@
+---
+interface Option {
+  value: string;
+  label: string;
+}
+
+interface Props {
+  name: string;
+  label: string;
+  options: Option[];
+  value?: string;
+  class?: string;
+}
+
+const { name, label, options, value, class: className = "" } = Astro.props;
+const selected = value ?? options[0]?.value;
+---
+
+<fieldset class:list={["segmented", className]} aria-label={label}>
+  {options.map((option) => (
+    <label class="segmented__option u-hover">
+      <input
+        type="radio"
+        name={name}
+        value={option.value}
+        checked={option.value === selected}
+      />
+      <span>{option.label}</span>
+    </label>
+  ))}
+</fieldset>

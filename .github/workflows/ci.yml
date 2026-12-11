@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.30.1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Build icon data
+        run: pnpm data
+
+      - name: Unit tests
+        run: pnpm test
+
+      - name: Type check
+        run: pnpm exec astro check
+
+      - name: Build + size budgets
+        run: pnpm build
+
+      - name: Lighthouse (mobile, 4 categories must be 100)
+        run: |
+          pnpm exec astro preview --port 4321 &
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:4321/ >/dev/null; then break; fi
+            sleep 1
+          done
+          pnpm exec lhci autorun
+
+      - name: Upload Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse
+          path: .lighthouseci
+          if-no-files-found: ignore

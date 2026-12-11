@@ -1,0 +1,25 @@
+---
+import Base from "../../../../../layouts/Base.astro";
+import CollectionView from "../../../../../components/CollectionView.astro";
+import { getCollections, getMeta } from "../../../../../lib/data.server";
+
+export function getStaticPaths() {
+  return getCollections().flatMap((collection) => {
+    const meta = getMeta(collection.prefix);
+    return meta.categories.map((category) => ({
+      params: { prefix: collection.prefix, slug: category.slug },
+    }));
+  });
+}
+
+const prefix = Astro.params.prefix!;
+const slug = Astro.params.slug!;
+const meta = getMeta(prefix);
+const category = meta.categories.find((item) => item.slug === slug);
+const count = category?.count ?? 0;
+const title = `${slug} 图标 – ${meta.name}（${count} 个）`;
+const description = `${meta.name} 中 ${count} 个 ${slug} 分类图标（${meta.license.title}）。任意图标都可复制为 SVG、React、Vue 或 Svelte 代码。`;
+---
+<Base locale="zh" path={`/icons/${prefix}/category/${slug}`} title={title} description={description} ogImage={`/og/${prefix}.png`}>
+  <CollectionView locale="zh" prefix={prefix} category={slug} />
+</Base>

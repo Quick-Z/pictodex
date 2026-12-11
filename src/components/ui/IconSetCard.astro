@@ -1,0 +1,74 @@
+---
+import type { CollectionSummary } from "../../lib/types";
+import { licenseGroup, licenseLabel } from "../../lib/license";
+import { t, type Locale } from "../../lib/i18n";
+
+interface Props {
+  summary: CollectionSummary;
+  samples: { name: string; body: string }[];
+  locale: Locale;
+  href: string;
+  headingLevel?: "h2" | "h3";
+}
+
+const { summary, samples, locale, href, headingLevel = "h3" } = Astro.props;
+const Heading = headingLevel;
+const group = licenseGroup(summary.license);
+const license = licenseLabel(summary.license);
+---
+
+<article class="group relative flex flex-col rounded-cell border border-border bg-bg u-hover hover:bg-bg-subtle">
+  <div class="flex items-start justify-between gap-2 p-4 pb-3">
+    <div class="min-w-0">
+      <Heading class="truncate text-h2 text-text">
+        <a href={href} class="focus-ring rounded-control after:absolute after:inset-0 after:content-['']">
+          {summary.name}
+        </a>
+      </Heading>
+      <p class="mt-0.5 truncate text-small text-secondary">
+        {t(locale, "collection.author", { author: summary.author.name })}
+        <span class="text-tertiary"> · {summary.prefix}</span>
+      </p>
+    </div>
+    <span
+      class:list={[
+        "shrink-0 rounded-pill border px-2 py-0.5 text-caption",
+        group === "attribution"
+          ? "border-warning/40 text-warning"
+          : "border-border text-tertiary",
+      ]}
+      title={summary.license.url}
+    >
+      {license}
+    </span>
+  </div>
+
+  <div class="mx-4 flex items-center gap-3 rounded-cell border border-border/60 bg-bg-subtle px-3 py-3">
+    {
+      samples.map((sample) => (
+        <span class="inline-flex text-text" title={sample.name}>
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox={`0 0 ${summary.height} ${summary.height}`}
+            aria-hidden="true"
+            set:html={sample.body}
+          />
+        </span>
+      ))
+    }
+  </div>
+
+  <div class="mt-3 flex items-center gap-3 px-4 pb-4 text-caption text-tertiary">
+    <span>{t(locale, "collection.icons", { n: summary.total.toLocaleString("en-US") })}</span>
+    <span aria-hidden="true">·</span>
+    <span>{summary.height}px</span>
+    {summary.category && (
+      <>
+        <span aria-hidden="true">·</span>
+        <span class="truncate">{summary.category}</span>
+      </>
+    )}
+  </div>
+</article>

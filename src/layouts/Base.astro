@@ -1,0 +1,84 @@
+---
+import "../styles/tokens.css";
+import TopBar from "../components/TopBar.astro";
+import Footer from "../components/Footer.astro";
+import AppRoot from "../islands/AppRoot";
+import { t, htmlLang, localePath, type Locale } from "../lib/i18n";
+
+interface Props {
+  locale: Locale;
+  /** Locale-agnostic path, e.g. "/" or "/design". */
+  path: string;
+  title: string;
+  description: string;
+  noindex?: boolean;
+  ogImage?: string;
+}
+
+const { locale, path, title, description, noindex = false, ogImage } = Astro.props;
+
+const canonical = new URL(localePath(locale, path), Astro.site ?? "https://pictodex.dev").href;
+const ogImageUrl = new URL(ogImage ?? "/og/default.png", Astro.site ?? "https://pictodex.dev").href;
+const enHref = new URL(localePath("en", path), Astro.site ?? "https://pictodex.dev").href;
+const zhHref = new URL(localePath("zh", path), Astro.site ?? "https://pictodex.dev").href;
+
+const themeInit = `(function(){try{var p=localStorage.getItem("pictodex:theme")||"system";var d=window.matchMedia("(prefers-color-scheme: dark)").matches;var t=p==="system"?(d?"dark":"light"):p;document.documentElement.dataset.theme=t;document.documentElement.dataset.themePref=p;}catch(e){}})();`;
+---
+
+<!doctype html>
+<html lang={htmlLang(locale)} dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b0b0c" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/icons/icon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+
+    <link rel="alternate" hreflang="en" href={enHref} />
+    <link rel="alternate" hreflang="zh-Hans" href={zhHref} />
+    <link rel="alternate" hreflang="x-default" href={enHref} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={t(locale, "site.name")} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title} />
+    <meta property="og:locale" content={locale === "zh" ? "zh_CN" : "en_US"} />
+    <meta property="og:locale:alternate" content={locale === "zh" ? "en_US" : "zh_CN"} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <script is:inline set:html={themeInit} />
+  </head>
+  <body class="min-h-dvh bg-bg font-sans text-text antialiased">
+    <a href="#main" class="skip-link">{t(locale, "nav.skipToContent")}</a>
+    <TopBar locale={locale} path={path} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer locale={locale} path={path} />
+    <AppRoot locale={locale} client:idle />
+
+    <div
+      id="toast-root"
+      class="pointer-events-none fixed inset-x-0 bottom-6 z-[70] flex justify-center px-4"
+      aria-live="polite"
+      aria-atomic="true"
+    ></div>
+    <div id="sr-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+  </body>
+</html>

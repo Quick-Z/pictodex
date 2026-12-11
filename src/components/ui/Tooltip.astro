@@ -1,0 +1,23 @@
+---
+interface Props {
+  label: string;
+  class?: string;
+  /** Bubble is placed above by default. */
+  placement?: "top" | "bottom";
+}
+
+const { label, class: className = "", placement = "top" } = Astro.props;
+---
+
+<span class:list={["tooltip", className]}>
+  <slot />
+  <span
+    class:list={[
+      "tooltip__bubble",
+      placement === "bottom" ? "!bottom-auto !top-[calc(100%+6px)]" : "",
+    ]}
+    role="tooltip"
+  >
+    {label}
+  </span>
+</span>

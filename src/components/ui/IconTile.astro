@@ -1,0 +1,59 @@
+---
+interface Props {
+  name: string;
+  body: string;
+  width: number;
+  height: number;
+  density?: "s" | "m" | "l";
+  showName?: boolean;
+  selected?: boolean;
+  inBag?: boolean;
+  label?: string;
+  href?: string;
+  color?: string;
+  class?: string;
+}
+
+const {
+  name,
+  body,
+  width,
+  height,
+  density = "m",
+  showName = false,
+  selected = false,
+  inBag = false,
+  label,
+  href,
+  color,
+  class: className = "",
+} = Astro.props;
+
+const Tag = href ? "a" : "button";
+const attrs = href
+  ? { href }
+  : { type: "button" as const, "aria-pressed": selected };
+const iconSize = { s: 20, m: 24, l: 32 }[density];
+---
+
+<Tag
+  class:list={["icon-tile u-hover", className]}
+  data-density={density}
+  data-named={showName ? "true" : "false"}
+  data-in-bag={inBag ? "true" : "false"}
+  aria-label={label ?? name}
+  title={name}
+  style={color ? `color:${color}` : undefined}
+  {...attrs}
+>
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width={iconSize}
+    height={iconSize}
+    viewBox={`0 0 ${width} ${height}`}
+    aria-hidden="true"
+    focusable="false"
+    set:html={body}
+  />
+  {showName && <span class="icon-tile__name">{name}</span>}
+</Tag>

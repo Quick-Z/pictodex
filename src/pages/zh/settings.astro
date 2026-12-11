@@ -1,0 +1,9 @@
+---
+import Base from "../../layouts/Base.astro";
+import SettingsPage from "../../islands/SettingsPage";
+import { t } from "../../lib/i18n";
+---
+
+<Base locale="zh" path="/settings" title={`${t("zh", "settingsPage.title")} — ${t("zh", "site.name")}`} description="主题、默认复制格式、命名格式、网格密度、许可证筛选、语言与离线图标集。" noindex>
+  <SettingsPage locale="zh" client:idle />
+</Base>

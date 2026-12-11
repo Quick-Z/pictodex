@@ -1,0 +1,123 @@
+---
+import Icon from "./ui/Icon.astro";
+import TopBarSearch from "../islands/TopBarSearch";
+import ThemeToggle from "../islands/ThemeToggle";
+import { renderUiSvg } from "../lib/ui-icons";
+import {
+  t,
+  localePath,
+  otherLocale,
+  stripLocale,
+  type Locale,
+} from "../lib/i18n";
+
+interface Props {
+  locale: Locale;
+  path: string;
+}
+
+const { locale, path } = Astro.props;
+const other = otherLocale(locale);
+const switchHref = localePath(other, stripLocale(path));
+
+const themeLabels = {
+  light: t(locale, "theme.light"),
+  dark: t(locale, "theme.dark"),
+  system: t(locale, "theme.system"),
+};
+const themeIcons = {
+  light: renderUiSvg("sun", 16),
+  dark: renderUiSvg("moon", 16),
+  system: renderUiSvg("monitor", 16),
+};
+
+const navLink =
+  "inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-control px-2 text-small text-secondary u-hover hover:bg-bg-hover hover:text-text focus-ring";
+---
+
+<header
+  class="sticky top-0 z-50 border-b border-border bg-bg/95 backdrop-blur supports-[backdrop-filter]:bg-bg/80"
+  style="height: var(--topbar-height)"
+>
+  <div class="mx-auto flex h-full max-w-[var(--content-max)] items-center gap-2 px-3 sm:px-4">
+    <a
+      href={localePath(locale, "/")}
+      class="mr-1 inline-flex items-center gap-2 rounded-control px-1.5 py-1 text-body font-semibold text-text focus-ring"
+      aria-label={t(locale, "site.name")}
+    >
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="2" y="2" width="9" height="9" rx="2.5" fill="var(--accent)"></rect>
+        <rect x="13" y="2" width="9" height="9" rx="2.5" fill="var(--text)" opacity="0.25"></rect>
+        <rect x="2" y="13" width="9" height="9" rx="2.5" fill="var(--text)" opacity="0.45"></rect>
+        <rect x="13" y="13" width="9" height="9" rx="2.5" fill="var(--accent)" opacity="0.55"></rect>
+      </svg>
+      <span class="hidden sm:inline">{t(locale, "site.name")}</span>
+    </a>
+
+    <a href={localePath(locale, "/collections")} class:list={[navLink, "hidden md:inline-flex"]}>
+      <Icon name="grid-2x2" size={16} />
+      <span>{t(locale, "nav.collections")}</span>
+    </a>
+
+    <div class="mx-auto w-full min-w-0 max-w-xl">
+      <TopBarSearch
+        locale={locale}
+        action={localePath(locale, "/search")}
+        placeholder={t(locale, "nav.search")}
+        ariaLabel={t(locale, "nav.search")}
+        client:idle
+      />
+    </div>
+
+    <nav class="flex items-center gap-0.5" aria-label={t(locale, "nav.quickActions")}>
+      <a
+        href={localePath(locale, "/favorites")}
+        class:list={[navLink, "hidden sm:inline-flex"]}
+        aria-label={t(locale, "nav.favorites")}
+        title={t(locale, "nav.favorites")}
+      >
+        <Icon name="heart" size={16} />
+      </a>
+
+      <a
+        href={localePath(locale, "/bag")}
+        class:list={[navLink, "relative"]}
+        aria-label={t(locale, "nav.bag")}
+        title={t(locale, "nav.bag")}
+      >
+        <Icon name="shopping-bag" size={16} />
+        <span
+          id="bag-count"
+          class="absolute -right-0.5 -top-0.5 hidden min-w-4 rounded-pill bg-accent px-1 text-center text-caption font-semibold leading-4 text-on-accent"
+          aria-live="polite"
+        >0</span>
+      </a>
+
+      <a
+        href={switchHref}
+        class:list={[navLink, "hidden lg:inline-flex"]}
+        aria-label={`${t(locale, "nav.language")}: ${other === "zh" ? "中文" : "EN"}`}
+        title={t(locale, "nav.language")}
+        hreflang={other}
+      >
+        <Icon name="languages" size={16} />
+        <span>{other === "zh" ? "中文" : "EN"}</span>
+      </a>
+
+      <ThemeToggle
+        labels={themeLabels}
+        icons={themeIcons}
+        client:idle
+      />
+
+      <a
+        href={localePath(locale, "/settings")}
+        class:list={[navLink, "hidden sm:inline-flex"]}
+        aria-label={t(locale, "nav.settings")}
+        title={t(locale, "nav.settings")}
+      >
+        <Icon name="settings" size={16} />
+      </a>
+    </nav>
+  </div>
+</header>

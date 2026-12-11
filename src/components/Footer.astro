@@ -1,0 +1,49 @@
+---
+import Icon from "./ui/Icon.astro";
+import { t, localePath, otherLocale, stripLocale, type Locale } from "../lib/i18n";
+
+interface Props {
+  locale: Locale;
+  path: string;
+}
+
+const { locale, path } = Astro.props;
+const other = otherLocale(locale);
+const switchHref = localePath(other, stripLocale(path));
+
+const links = [
+  { href: localePath(locale, "/about"), label: t(locale, "footer.about") },
+  { href: localePath(locale, "/licenses"), label: t(locale, "footer.licenses") },
+  { href: "/sitemap-index.xml", label: t(locale, "footer.sitemap") },
+  { href: "/llms.txt", label: t(locale, "footer.llms") },
+];
+---
+
+<footer class="mt-16 border-t border-border">
+  <div class="mx-auto flex max-w-[var(--content-max)] flex-col gap-3 px-4 py-6 sm:flex-row sm:items-center sm:justify-between">
+    <p class="text-caption text-tertiary">
+      {t(locale, "site.name")} · {t(locale, "footer.builtWith")}
+    </p>
+    <nav class="flex flex-wrap items-center gap-x-4 gap-y-2" aria-label="Footer">
+      {
+        links.map((link) => (
+          <a href={link.href} class="rounded-control text-caption text-secondary u-hover hover:text-text focus-ring">
+            {link.label}
+          </a>
+        ))
+      }
+      <a
+        href="https://github.com/"
+        rel="noopener noreferrer"
+        target="_blank"
+        class="inline-flex items-center gap-1 rounded-control text-caption text-secondary u-hover hover:text-text focus-ring"
+      >
+        <Icon name="github" size={14} />
+        GitHub
+      </a>
+      <a href={switchHref} hreflang={other} class="rounded-control text-caption text-secondary u-hover hover:text-text focus-ring">
+        {other === "zh" ? "中文" : "English"}
+      </a>
+    </nav>
+  </div>
+</footer>

@@ -1,0 +1,196 @@
+---
+import Icon from "./ui/Icon.astro";
+import IconGrid from "../islands/IconGrid";
+import IconPanel from "../islands/IconPanel";
+import FavoriteButton from "../islands/FavoriteButton";
+import { licenseGroup, licenseLabel } from "../lib/license";
+import { t, localePath, type Locale } from "../lib/i18n";
+import { clientMeta, getIcons, getMeta, PAGE_SIZE } from "../lib/data.server";
+import type { ChunkIcon } from "../lib/types";
+
+interface Props {
+  locale: Locale;
+  prefix: string;
+  page?: number;
+  category?: string;
+}
+
+const { locale, prefix, page = 1, category } = Astro.props;
+const meta = getMeta(prefix);
+const all = getIcons(prefix).filter((icon) => !category || icon.categories.includes(category));
+const start = (page - 1) * PAGE_SIZE;
+// Keep the pre-rendered grid inside the HTML budget even for icon sets with
+// very long path data (mdi). The island loads the rest on idle.
+function pickInitial(icons: ChunkIcon[]): ChunkIcon[] {
+  const out: ChunkIcon[] = [];
+  let bytes = 0;
+  for (const icon of icons) {
+    if (out.length >= 120) break;
+    if (out.length >= 12 && bytes > 40000) break;
+    out.push(icon);
+    bytes += icon.body.length;
+  }
+  return out;
+}
+const initial: ChunkIcon[] = pickInitial(all.slice(start, start + PAGE_SIZE));
+const basePath = localePath(locale, `/icons/${prefix}`);
+const categorySlug = category;
+const title = category
+  ? `${meta.name} · ${category}`
+  : page > 1
+    ? `${meta.name} · page ${page}`
+    : meta.name;
+
+const license = licenseLabel(meta.license);
+const group = licenseGroup(meta.license);
+const intro = locale === "zh"
+  ? `${meta.name} 是一套包含 ${meta.total.toLocaleString("en-US")} 个图标的开源图标集，参考网格 ${meta.height}px，作者 ${meta.author.name}，许可证 ${license}。${meta.category ? `所属分类：${meta.category}。` : ""}每个图标都可复制为 SVG、React、Vue、Svelte 等格式，或下载为 PNG。`
+  : `${meta.name} is an open-source icon set with ${meta.total.toLocaleString("en-US")} icons drawn on a ${meta.height}px grid by ${meta.author.name}, licensed under ${license}.${meta.category ? ` Collection category: ${meta.category}.` : ""} Every icon can be copied as SVG, React, Vue or Svelte, or downloaded as PNG.`;
+
+const categoryLinks = meta.categories.slice(0, 18);
+
+const site = Astro.site ?? new URL("https://pictodex.dev");
+const collectionLd = {
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  name: `${meta.name} Icons`,
+  description: intro,
+  url: new URL(localePath(locale, `/icons/${prefix}`), site).href,
+  mainEntity: {
+    "@type": "ItemList",
+    numberOfItems: meta.total,
+    itemListElement: all.slice(0, 50).map((icon, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: icon.name,
+      url: new URL(localePath(locale, `/icons/${prefix}/${icon.name}`), site).href,
+    })),
+  },
+};
+const breadcrumbLd = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: t(locale, "site.name"), item: new URL(localePath(locale, "/"), site).href },
+    { "@type": "ListItem", position: 2, name: t(locale, "nav.collections"), item: new URL(localePath(locale, "/collections"), site).href },
+    { "@type": "ListItem", position: 3, name: meta.name, item: new URL(localePath(locale, `/icons/${prefix}`), site).href },
+  ],
+};
+function safeJson(value: unknown): string {
+  return JSON.stringify(value).replace(/</g, "\\u003c");
+}
+---
+
+<script type="application/ld+json" set:html={safeJson(collectionLd)} />
+<script type="application/ld+json" set:html={safeJson(breadcrumbLd)} />
+
+<section class="mx-auto max-w-[var(--content-max)] px-4 pt-4">
+  <nav class="flex flex-wrap items-center gap-1 text-caption text-tertiary" aria-label="Breadcrumb">
+    <a href={localePath(locale, "/")} class="rounded-control u-hover hover:text-text focus-ring">{t(locale, "site.name")}</a>
+    <span aria-hidden="true">›</span>
+    <a href={localePath(locale, "/collections")} class="rounded-control u-hover hover:text-text focus-ring">{t(locale, "nav.collections")}</a>
+    <span aria-hidden="true">›</span>
+    {category ? (
+      <>
+        <a href={basePath} class="rounded-control u-hover hover:text-text focus-ring">{meta.name}</a>
+        <span aria-hidden="true">›</span>
+        <span class="text-secondary">{category}</span>
+      </>
+    ) : (
+      <span class="text-secondary">{meta.name}</span>
+    )}
+  </nav>
+
+  <div class="mt-3 flex flex-wrap items-start justify-between gap-3">
+    <div class="min-w-0">
+      <h1 class="text-h1 text-text">{title}</h1>
+      <p class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-small text-secondary">
+        <a
+          href={meta.author.url ?? "#"}
+          class="rounded-control u-hover hover:text-text focus-ring"
+          rel="noopener noreferrer"
+          target={meta.author.url ? "_blank" : undefined}
+        >
+          {meta.author.name}
+        </a>
+        <span aria-hidden="true">·</span>
+        {meta.license.url ? (
+          <a
+            href={meta.license.url}
+            rel="noopener noreferrer"
+            target="_blank"
+            class:list={["rounded-control u-hover hover:text-text focus-ring", group === "attribution" ? "text-warning" : ""]}
+          >
+            {license}
+          </a>
+        ) : (
+          <span>{license}</span>
+        )}
+        <span aria-hidden="true">·</span>
+        <span>{t(locale, "collection.icons", { n: meta.total.toLocaleString("en-US") })}</span>
+        {meta.version && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span>v{meta.version}</span>
+          </>
+        )}
+        <span aria-hidden="true">·</span>
+        <span>{meta.height}px</span>
+      </p>
+    </div>
+    <div class="flex items-center gap-2">
+      <FavoriteButton
+        prefix={meta.prefix}
+        name={meta.name}
+        labelSave={locale === "zh" ? "收藏图标集" : "Favorite set"}
+        labelSaved={locale === "zh" ? "已收藏" : "Favorited"}
+        client:idle
+      />
+      {meta.author.url && (
+        <a
+          href={meta.author.url}
+          rel="noopener noreferrer"
+          target="_blank"
+          class="inline-flex h-8 items-center gap-1.5 rounded-control border border-border-strong px-2.5 text-small text-secondary u-hover hover:bg-bg-hover focus-ring"
+        >
+          <Icon name="github" size={16} />
+          <span class="hidden sm:inline">GitHub</span>
+        </a>
+      )}
+    </div>
+  </div>
+
+  <p class="mt-3 max-w-3xl text-small text-secondary">{intro}</p>
+
+  <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-caption">
+    {categoryLinks.map((item) => (
+      <a
+        href={`${basePath}/category/${item.slug}`}
+        class:list={[
+          "rounded-control text-tertiary u-hover hover:text-text focus-ring",
+          item.slug === categorySlug ? "text-accent" : "",
+        ]}
+      >
+        {item.slug} <span class="opacity-60">{item.count}</span>
+      </a>
+    ))}
+    <a href={localePath(locale, "/licenses")} class="rounded-control text-tertiary u-hover hover:text-text focus-ring">
+      {t(locale, "panel.license")} →
+    </a>
+  </div>
+</section>
+
+<IconGrid
+  locale={locale}
+  prefix={prefix}
+  meta={clientMeta(meta)}
+  initialIcons={initial}
+  page={page}
+  pageCount={Math.ceil(all.length / PAGE_SIZE)}
+  basePath={basePath}
+  autoLoad={page === 1 || Boolean(category)}
+  initialCats={category ? [category] : undefined}
+  client:idle
+/>
+
+<IconPanel locale={locale} meta={clientMeta(meta)} client:idle />

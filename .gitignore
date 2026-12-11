@@ -1,0 +1,23 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# build output
+dist/
+.astro/
+public/data/
+public/svg/
+public/og/
+src/generated/
+
+# tests
+coverage/
+test-results/
+playwright-report/
+
+# env / editors
+.env
+.env.*
+.DS_Store
+*.log
+.lighthouseci/

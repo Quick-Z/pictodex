@@ -1,0 +1,52 @@
+# Pictodex
+
+> A static, open-source icon browser and search engine built on the Iconify icon library.
+
+## What this site is
+
+Pictodex indexes open-source icon sets (Lucide, Tabler, Material Design Icons and more).
+Every collection and every icon has its own pre-rendered HTML page. Each icon set keeps
+its own license; licenses are shown on collection and icon pages.
+
+## URL rules
+
+- All lowercase, words joined with hyphens, no trailing slash, no `.html`.
+- `/` — home (English). Chinese pages live under `/zh/`.
+- `/collections` — all icon sets.
+- `/collections/{category}` — icon sets filtered by collection category.
+- `/icons/{prefix}` — one icon set, first page.
+- `/icons/{prefix}/page/{n}` — paginated icon set (240 icons per page).
+- `/icons/{prefix}/category/{slug}` — icons in one category of a set.
+- `/icons/{prefix}/{name}` — a single icon, e.g. `/icons/lucide/arrow-right`.
+- `/search?q=...` — search results (not indexed).
+- `/bag`, `/favorites`, `/settings`, `/licenses`, `/about` — app pages.
+- Query state on icon set pages: `q`, `cat`, `variant`, `icon`, `color`, `size`, `view`.
+
+## Getting an icon
+
+- Raw SVG file: `https://pictodex.dev/svg/{prefix}/{name}.svg`
+- Collection metadata JSON: `https://pictodex.dev/data/{prefix}/meta.json`
+- Icon name (Iconify): `{prefix}:{name}`
+- The icon page at `/icons/{prefix}/{name}` lists SVG, React, Vue and Svelte code.
+
+## Licenses
+
+Each collection's license title, SPDX identifier and URL appear in
+`/data/{prefix}/meta.json` under `license`, and on the collection page.
+
+## Machine-readable indexes
+
+- [/data/collections.json](https://pictodex.dev/data/collections.json) — all collections with counts, authors and licenses.
+- [/data/manifest.json](https://pictodex.dev/data/manifest.json) — generated chunks per collection.
+- [/sitemap-index.xml](https://pictodex.dev/sitemap-index.xml) — sitemap index (when published).
+- [/collections](https://pictodex.dev/collections) — human-readable collection list.
+- [/licenses](https://pictodex.dev/licenses) — how licenses and attribution are handled.
+- [/about](https://pictodex.dev/about) — what this site is.
+
+## Example
+
+Fetch the Arrow Right icon from Lucide as a plain SVG:
+[/svg/lucide/arrow-right.svg](https://pictodex.dev/svg/lucide/arrow-right.svg)
+
+Read its documentation page:
+[/icons/lucide/arrow-right](https://pictodex.dev/icons/lucide/arrow-right)

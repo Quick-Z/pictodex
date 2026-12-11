@@ -1,0 +1,40 @@
+---
+import Icon from "./Icon.astro";
+
+interface Props {
+  code: string;
+  language?: string;
+  label?: string;
+  /** Collapse after N visual lines (docs: 12). */
+  collapsed?: boolean;
+  class?: string;
+}
+
+const {
+  code,
+  language = "html",
+  label = "Copy code",
+  collapsed = false,
+  class: className = "",
+} = Astro.props;
+---
+
+<div class:list={["group relative rounded-cell border border-border bg-bg-subtle", className]}>
+  <div class="flex items-center justify-between border-b border-border px-3 py-1.5">
+    <span class="font-mono text-caption text-tertiary">{language}</span>
+    <button
+      type="button"
+      class="inline-flex h-7 items-center gap-1 rounded-control px-2 text-caption text-secondary u-hover hover:bg-bg-hover focus-ring"
+      aria-label={label}
+      data-copy-button
+    >
+      <Icon name="copy" size={14} />
+      <span>{label}</span>
+    </button>
+  </div>
+  <pre
+    class:list={[
+      "overflow-x-auto p-3 font-mono text-code text-text",
+      collapsed ? "max-h-[260px] overflow-y-auto" : "",
+    ]}><code>{code}</code></pre>
+</div>

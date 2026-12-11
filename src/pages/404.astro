@@ -1,0 +1,96 @@
+---
+import Base from "../layouts/Base.astro";
+import Icon from "../components/ui/Icon.astro";
+import { localePath } from "../lib/i18n";
+---
+
+<Base locale="en" path="/404" title="Page not found — Pictodex" description="The page you requested does not exist." noindex>
+  <div class="mx-auto flex max-w-xl flex-col items-center gap-4 px-4 py-24 text-center">
+    <span class="inline-flex h-14 w-14 items-center justify-center rounded-panel border border-border bg-bg-subtle text-tertiary">
+      <Icon name="search" size={28} />
+    </span>
+    <h1 class="text-h1 text-text">Page not found</h1>
+    <p class="text-body text-secondary">
+      That URL does not match any icon, collection or page. Check the spelling, or start from the collections list.
+    </p>
+    <div class="flex gap-2">
+      <a href={localePath("en", "/collections")} class="inline-flex h-8 items-center rounded-control bg-accent px-3 text-small font-medium text-on-accent u-hover hover:opacity-90 focus-ring dark:text-bg">
+        Browse collections
+      </a>
+      <a href="/" class="inline-flex h-8 items-center rounded-control border border-border-strong px-3 text-small text-text u-hover hover:bg-bg-hover focus-ring">
+        Home
+      </a>
+    </div>
+
+    <div id="suggestions" class="mt-10 w-full" hidden>
+      <h2 class="text-h2 text-text">Closest icons</h2>
+      <ul id="suggestion-list" class="mt-3 grid grid-cols-4 gap-1 sm:grid-cols-6"></ul>
+    </div>
+
+    <script is:inline>
+      (function () {
+        var match = location.pathname.match(/^\/(zh\/)?icons\/([^/]+)\/([^/]+)\/?$/);
+        if (!match) return;
+        var zh = Boolean(match[1]);
+        var prefix = decodeURIComponent(match[2]);
+        var name = decodeURIComponent(match[3]);
+        fetch("/data/" + prefix + "/names.json")
+          .then(function (response) {
+            if (!response.ok) throw new Error("missing");
+            return response.json();
+          })
+          .then(function (names) {
+            function distance(a, b) {
+              var matrix = [];
+              for (var i = 0; i <= b.length; i++) matrix[i] = [i];
+              for (var j = 0; j <= a.length; j++) matrix[0][j] = j;
+              for (var i = 1; i <= b.length; i++) {
+                for (var j = 1; j <= a.length; j++) {
+                  matrix[i][j] =
+                    b.charAt(i - 1) === a.charAt(j - 1)
+                      ? matrix[i - 1][j - 1]
+                      : Math.min(
+                          matrix[i - 1][j - 1] + 1,
+                          matrix[i][j - 1] + 1,
+                          matrix[i - 1][j] + 1,
+                        );
+                }
+              }
+              return matrix[b.length][a.length];
+            }
+            var scored = names
+              .map(function (candidate) {
+                var score = distance(name, candidate);
+                if (candidate.indexOf(name) >= 0 || name.indexOf(candidate) >= 0) score -= 4;
+                return { name: candidate, score: score };
+              })
+              .sort(function (a, b) {
+                return a.score - b.score || a.name.localeCompare(b.name);
+              })
+              .slice(0, 12);
+            var list = document.getElementById("suggestion-list");
+            var root = document.getElementById("suggestions");
+            if (!list || !root) return;
+            list.innerHTML = scored
+              .map(function (item) {
+                var href = (zh ? "/zh" : "") + "/icons/" + prefix + "/" + item.name;
+                return (
+                  '<li><a class="icon-tile u-hover focus-ring" data-density="s" href="' +
+                  href +
+                  '" title="' +
+                  item.name +
+                  '"><img src="/svg/' +
+                  prefix +
+                  "/" +
+                  item.name +
+                  '.svg" width="20" height="20" alt="" loading="lazy"></a></li>'
+                );
+              })
+              .join("");
+            root.hidden = scored.length === 0;
+          })
+          .catch(function () {});
+      })();
+    </script>
+  </div>
+</Base>

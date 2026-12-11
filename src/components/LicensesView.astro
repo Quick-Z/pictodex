@@ -1,0 +1,101 @@
+---
+import { collections } from "../generated/collections";
+import { licenseGroup, licenseLabel } from "../lib/license";
+import { localePath, type Locale } from "../lib/i18n";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const zh = locale === "zh";
+
+const groups = [
+  {
+    key: "free" as const,
+    title: zh ? "可商用、免署名" : "Commercial use, no attribution",
+    body: zh
+      ? "MIT、Apache-2.0、ISC、BSD、CC0 等。可以直接用于商业项目。"
+      : "MIT, Apache-2.0, ISC, BSD, CC0 and similar. Safe for commercial projects.",
+  },
+  {
+    key: "attribution" as const,
+    title: zh ? "需署名" : "Attribution required",
+    body: zh
+      ? "CC BY、GFDL 等。使用时需要保留作者与许可证信息，图标页提供可复制的署名文本。"
+      : "CC BY, GFDL and similar. Keep the credit; icon pages provide copy-ready attribution text.",
+  },
+  {
+    key: "other" as const,
+    title: zh ? "其他" : "Other",
+    body: zh
+      ? "自定义许可证或未标注。使用前请阅读图标集自己的许可证说明。"
+      : "Custom or unlabelled licenses. Read the collection's own license before use.",
+  },
+];
+---
+
+<article class="mx-auto max-w-3xl px-4 py-12 text-body text-secondary">
+  <h1 class="text-h1 text-text">{zh ? "许可证说明" : "Licenses"}</h1>
+  <p class="mt-3">
+    {
+      zh
+        ? "图标版权归各自的作者所有。本站只做索引与展示，不改变许可证。每个图标集页和图标页都会显示对应许可证，并链接到原始说明。"
+        : "Icons remain the property of their authors. Pictodex only indexes and displays them. Every collection and icon page shows the applicable license and links to the original terms."
+    }
+  </p>
+
+  <div class="mt-6 grid gap-3 sm:grid-cols-3">
+    {
+      groups.map((group) => (
+        <section class="rounded-panel border border-border p-4">
+          <h2 class="text-small font-semibold text-text">{group.title}</h2>
+          <p class="mt-1 text-caption text-secondary">{group.body}</p>
+        </section>
+      ))
+    }
+  </div>
+
+  <h2 class="mt-10 text-h2 text-text">{zh ? "本站构建的图标集" : "Collections in this build"}</h2>
+  <ul class="mt-3 divide-y divide-border rounded-panel border border-border">
+    {
+      collections.map((collection) => (
+        <li class="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+          <span class="flex items-center gap-2">
+            <a href={localePath(locale, `/icons/${collection.prefix}`)} class="rounded-control text-text u-hover hover:text-accent focus-ring">
+              {collection.name}
+            </a>
+            <span class="text-caption text-tertiary">
+              {licenseGroup(collection.license) === "free"
+                ? zh
+                  ? "免署名"
+                  : "no attribution"
+                : licenseGroup(collection.license) === "attribution"
+                  ? zh
+                    ? "需署名"
+                    : "attribution"
+                  : zh
+                    ? "其他"
+                    : "other"}
+            </span>
+          </span>
+          <a
+            href={collection.license.url ?? "#"}
+            rel="noopener noreferrer"
+            target="_blank"
+            class="rounded-control text-small text-secondary u-hover hover:text-text focus-ring"
+          >
+            {licenseLabel(collection.license)}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+  <p class="mt-6 text-caption text-tertiary">
+    {
+      zh
+        ? "发现许可证标注有误？请通过 GitHub 提交 issue，我们会尽快更正。"
+        : "Spotted an incorrect license? Open an issue on GitHub and we will fix it."
+    }
+  </p>
+</article>

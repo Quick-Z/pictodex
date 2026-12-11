@@ -1,0 +1,17 @@
+---
+import Base from "../../../layouts/Base.astro";
+import CollectionView from "../../../components/CollectionView.astro";
+import { getCollections, getMeta } from "../../../lib/data.server";
+
+export function getStaticPaths() {
+  return getCollections().map((collection) => ({ params: { prefix: collection.prefix } }));
+}
+
+const prefix = Astro.params.prefix!;
+const meta = getMeta(prefix);
+const title = `${meta.name} Icons – ${meta.total.toLocaleString("en-US")} Free SVG Icons`;
+const description = `${meta.name}: ${meta.total.toLocaleString("en-US")} ${meta.height}px icons by ${meta.author.name} (${meta.license.title}). Copy as SVG, React, Vue or Svelte, or download PNG.`;
+---
+<Base locale="en" path={`/icons/${prefix}`} title={title} description={description} ogImage={`/og/${prefix}.png`}>
+  <CollectionView locale="en" prefix={prefix} />
+</Base>

@@ -1,0 +1,38 @@
+---
+import Base from "../../layouts/Base.astro";
+import IconSetCard from "../../components/ui/IconSetCard.astro";
+import { collections, collectionSamples } from "../../generated/collections";
+import { slugify } from "../../lib/names";
+import { localePath, t } from "../../lib/i18n";
+
+export function getStaticPaths() {
+  const categories = [...new Set(collections.map((collection) => collection.category).filter(Boolean))];
+  return categories.map((category) => ({ params: { category: slugify(category) }, props: { category } }));
+}
+
+const { category } = Astro.props as { category: string };
+const list = collections.filter((collection) => collection.category === category);
+const title = `${category} icon sets — ${list.length} collections`;
+const description = `Browse ${list.length} ${category} icon sets: ${list.map((item) => item.name).join(", ")}. Free SVG, React, Vue and Svelte code.`;
+---
+
+<Base locale="en" path={`/collections/${slugify(category)}`} title={title} description={description}>
+  <section class="mx-auto max-w-[var(--content-max)] px-4 py-8">
+    <nav class="mb-4 text-caption text-tertiary" aria-label="Breadcrumb">
+      <a href={localePath("en", "/")} class="rounded-control u-hover hover:text-text focus-ring">{t("en", "site.name")}</a>
+      <span class="px-1.5" aria-hidden="true">/</span>
+      <a href={localePath("en", "/collections")} class="rounded-control u-hover hover:text-text focus-ring">{t("en", "nav.collections")}</a>
+      <span class="px-1.5" aria-hidden="true">/</span>
+      <span class="text-secondary">{category}</span>
+    </nav>
+    <h1 class="text-h1 text-text">{category}</h1>
+    <p class="mt-1 text-small text-secondary">{description}</p>
+    <ul class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      {list.map((summary) => (
+        <li>
+          <IconSetCard summary={summary} samples={collectionSamples[summary.prefix] ?? []} locale="en" href={localePath("en", `/icons/${summary.prefix}`)} headingLevel="h2" />
+        </li>
+      ))}
+    </ul>
+  </section>
+</Base>

@@ -1,0 +1,42 @@
+---
+import SearchField from "./ui/SearchField.astro";
+import { localePath, t, type Locale } from "../lib/i18n";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<div class="mx-auto max-w-3xl px-4 py-10">
+  <h1 class="text-h1 text-text">{t(locale, "nav.search")}</h1>
+  <p class="mt-1 text-small text-secondary">
+    {locale === "zh"
+      ? "支持名称、别名、标签和分类的模糊搜索，以及 ?q=、cat=、variant= 等 URL 参数。全站搜索在浏览器内完成。"
+      : "Fuzzy search across names, aliases, tags and categories. State lives in the URL (?q=, cat=, variant=) and the index is queried in the browser."}
+  </p>
+
+  <div class="mt-5">
+    <SearchField
+      action={localePath(locale, "/search")}
+      placeholder={t(locale, "home.placeholder")}
+      ariaLabel={t(locale, "nav.search")}
+      size="hero"
+    />
+  </div>
+
+  <div class="mt-8 rounded-panel border border-dashed border-border p-6 text-center">
+    <p class="text-body text-secondary">
+      {locale === "zh"
+        ? "搜索结果渲染器将在 M2 / M3 阶段接入：当前里程碑（M1）先完成数据管线、设计令牌与基础组件。"
+        : "The results renderer lands in M2 / M3. Milestone M1 covers the data pipeline, design tokens and base components."}
+    </p>
+    <a
+      href={localePath(locale, "/collections")}
+      class="mt-3 inline-flex h-8 items-center rounded-control border border-border-strong px-3 text-small text-text u-hover hover:bg-bg-hover focus-ring"
+    >
+      {t(locale, "nav.collections")}
+    </a>
+  </div>
+</div>
