@@ -14,7 +14,8 @@
     "theme": "切换主题",
     "github": "GitHub",
     "skipToContent": "跳到主要内容",
-    "quickActions": "快捷入口"
+    "quickActions": "快捷入口",
+    "draw": "手绘搜索"
   },
   "actions": {
     "copy": "复制",

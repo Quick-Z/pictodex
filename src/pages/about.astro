@@ -3,26 +3,25 @@ import Base from "../layouts/Base.astro";
 import { t } from "../lib/i18n";
 ---
 
-<Base locale="en" path="/about" title={`About — ${t("en", "site.name")}`} description="Pictodex is an open-source, static icon browser built on the Iconify icon library.">
+<Base locale="zh" path="/about" title={`关于 — ${t("zh", "site.name")}`} description="Pictodex 是一个开源图标浏览站，数据来自 Iconify 图标库。">
   <article class="mx-auto max-w-2xl px-4 py-12 text-body text-secondary">
-    <h1 class="text-h1 text-text">About</h1>
+    <h1 class="text-h1 text-text">关于</h1>
     <p class="mt-4">
-      Pictodex is an open-source icon browser and search engine. It indexes every icon set published in the
+      Pictodex 是一个开源图标浏览与搜索站。它索引
       <a class="text-accent underline-offset-2 hover:underline" href="https://iconify.design/" rel="noopener noreferrer" target="_blank">Iconify</a>
-      library — over 200 sets and hundreds of thousands of icons — and renders every collection and every icon as its own static page.
+      图标库中的全部图标集——200 多套、几十万个图标，并把每个图标集、每个图标都预渲染成独立页面。
     </p>
     <p class="mt-3">
-      The site ships no backend: pages are generated with Astro at build time, searches run in the browser, and the
-      icon data is served as hashed static chunks. Each icon set keeps its own license, shown on every collection and
-      icon page and filterable across the site.
+      整站没有自建后端：页面在构建时用 Astro 生成，搜索在浏览器内完成，图标数据以带内容哈希的静态分块提供。
+      每个图标集保留自己的许可证，在图标集页和图标页展示，并可按许可证筛选。
     </p>
-    <h2 class="mt-8 text-h2 text-text">Principles</h2>
+    <h2 class="mt-8 text-h2 text-text">设计原则</h2>
     <ul class="mt-2 list-disc space-y-1 pl-5">
-      <li>Performance first: static HTML, inlined CSS, islands only where interaction is needed.</li>
-      <li>Shareable URLs: search, filters and the open icon all live in the query string.</li>
-      <li>Keyboard operable: every flow works without a mouse.</li>
+      <li>性能优先：静态 HTML、内联 CSS，只在需要交互的地方加载岛屿组件。</li>
+      <li>URL 可分享：搜索词、筛选条件和当前打开的图标都写在查询参数里。</li>
+      <li>键盘可操作：所有流程都能不用鼠标完成。</li>
     </ul>
-    <h2 class="mt-8 text-h2 text-text">Status</h2>
-    <p class="mt-2">Milestone M1: project scaffold, design tokens, base components and the data pipeline for Lucide, Tabler and Material Design Icons.</p>
+    <h2 class="mt-8 text-h2 text-text">进度</h2>
+    <p class="mt-2">里程碑 M1：项目脚手架、设计令牌、基础组件，以及 lucide、tabler、mdi 三套图标集的数据管线。</p>
   </article>
 </Base>

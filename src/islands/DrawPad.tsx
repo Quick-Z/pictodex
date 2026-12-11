@@ -5,7 +5,8 @@ import { loadIconsByRef } from "../lib/data.client";
 import type { ChunkIcon } from "../lib/types";
 import { collections } from "../generated/collections";
 import { cosine, decodeDescriptor, normalizeGrid } from "../lib/shape";
-import { asset, withBase } from "../lib/base";
+import { asset } from "../lib/base";
+import { localePath } from "../lib/i18n";
 
 interface Props {
   locale: Locale;
@@ -230,7 +231,7 @@ export default function DrawPad({ locale, onClose }: Props) {
                   return (
                     <li key={`${hit.prefix}:${hit.name}`}>
                       <a
-                        href={withBase(locale === "zh" ? `/zh/icons/${hit.prefix}/${hit.name}` : `/icons/${hit.prefix}/${hit.name}`)}
+                        href={localePath(locale, `/icons/${hit.prefix}/${hit.name}`)}
                         class="flex min-w-0 flex-col items-center gap-1 rounded-cell px-1 py-2 text-center u-hover hover:bg-bg-subtle focus-ring"
                         title={`${hit.prefix}:${hit.name} · ${Math.round(hit.score * 100)}%`}
                       >

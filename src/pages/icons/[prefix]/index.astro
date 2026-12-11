@@ -9,9 +9,9 @@ export function getStaticPaths() {
 
 const prefix = Astro.params.prefix!;
 const meta = getMeta(prefix);
-const title = `${meta.name} Icons – ${meta.total.toLocaleString("en-US")} Free SVG Icons`;
-const description = `${meta.name}: ${meta.total.toLocaleString("en-US")} ${meta.height}px icons by ${meta.author.name} (${meta.license.title}). Copy as SVG, React, Vue or Svelte, or download PNG.`;
+const title = `${meta.name} 图标集 – ${meta.total.toLocaleString("en-US")} 个免费 SVG 图标`;
+const description = `${meta.name}：${meta.author.name} 制作的 ${meta.total.toLocaleString("en-US")} 个 ${meta.height}px 图标（${meta.license.title}）。支持复制为 SVG、React、Vue、Svelte 或下载 PNG。`;
 ---
-<Base locale="en" path={`/icons/${prefix}`} title={title} description={description} ogImage={`/og/${prefix}.png`}>
-  <CollectionView locale="en" prefix={prefix} />
+<Base locale="zh" path={`/icons/${prefix}`} title={title} description={description} ogImage={`/og/${prefix}.png`}>
+  <CollectionView locale="zh" prefix={prefix} />
 </Base>

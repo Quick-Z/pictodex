@@ -4,7 +4,7 @@ import type { IconLike } from "../formats/customize";
 import { customizedBody } from "../formats/customize";
 import { formatSvg } from "../formats/svg";
 import { formatIcon } from "../formats";
-import { withBase } from "../base";
+import { localePath } from "../i18n";
 import type { CopyFormat } from "../store/settings";
 import type { NameCase } from "../types";
 
@@ -147,7 +147,7 @@ export function shareBag(refs: string[], locale: "en" | "zh" = "en"): string {
           .replace(/=+$/, "")
       : encodeURIComponent(json);
   const origin = typeof window !== "undefined" ? window.location.origin : "https://pictodex.dev";
-  return `${origin}${withBase(locale === "zh" ? "/zh/bag" : "/bag")}#${encoded}`;
+  return `${origin}${localePath(locale, "/bag")}#${encoded}`;
 }
 
 export function readSharedBag(hash: string): string[] {

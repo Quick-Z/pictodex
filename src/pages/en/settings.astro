@@ -1,0 +1,9 @@
+---
+import Base from "../../layouts/Base.astro";
+import SettingsPage from "../../islands/SettingsPage";
+import { t } from "../../lib/i18n";
+---
+
+<Base locale="en" path="/settings" title={`${t("en", "settingsPage.title")} — ${t("en", "site.name")}`} description="Theme, default copy format, naming, grid density, license filter, language and offline icon sets." noindex>
+  <SettingsPage locale="en" client:idle />
+</Base>

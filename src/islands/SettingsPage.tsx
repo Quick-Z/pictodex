@@ -16,7 +16,8 @@ import { downloadBlob } from "../lib/export/bag";
 import { clear as clearIdb } from "idb-keyval";
 import type { NameCase } from "../lib/types";
 import type { LicenseFilter, PanelPosition } from "../lib/store/settings";
-import { asset, withBase } from "../lib/base";
+import { asset } from "../lib/base";
+import { localePath } from "../lib/i18n";
 
 interface Props {
   locale: Locale;
@@ -185,8 +186,8 @@ export default function SettingsPage({ locale }: Props) {
         <div class={row}>
           <span class="text-small text-text">{t(locale, "settingsPage.language")}</span>
           <div class="segmented">
-            <a href={withBase("/settings")} class="segmented__option" aria-pressed={locale === "en"}>English</a>
-            <a href={withBase("/zh/settings")} class="segmented__option" aria-pressed={locale === "zh"}>中文</a>
+            <a href={localePath("en", "/settings")} class="segmented__option" aria-pressed={locale === "en"}>English</a>
+            <a href={localePath("zh", "/settings")} class="segmented__option" aria-pressed={locale === "zh"}>中文</a>
           </div>
         </div>
       </section>

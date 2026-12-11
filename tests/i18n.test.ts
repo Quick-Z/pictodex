@@ -18,18 +18,18 @@ describe("i18n", () => {
   });
 
   it("builds locale paths without trailing slashes", () => {
-    expect(localePath("en", "/")).toBe("/");
-    expect(localePath("en", "/icons/lucide")).toBe("/icons/lucide");
-    expect(localePath("zh", "/")).toBe("/zh");
-    expect(localePath("zh", "/icons/lucide")).toBe("/zh/icons/lucide");
+    expect(localePath("zh", "/")).toBe("/");
+    expect(localePath("zh", "/icons/lucide")).toBe("/icons/lucide");
+    expect(localePath("en", "/")).toBe("/en");
+    expect(localePath("en", "/icons/lucide")).toBe("/en/icons/lucide");
   });
 
   it("detects and strips the locale prefix", () => {
-    expect(localeFromPath("/zh/icons/lucide")).toBe("zh");
-    expect(localeFromPath("/zh")).toBe("zh");
-    expect(localeFromPath("/icons/lucide")).toBe("en");
-    expect(stripLocale("/zh/icons/lucide")).toBe("/icons/lucide");
-    expect(stripLocale("/zh")).toBe("/");
+    expect(localeFromPath("/en/icons/lucide")).toBe("en");
+    expect(localeFromPath("/en")).toBe("en");
+    expect(localeFromPath("/icons/lucide")).toBe("zh");
+    expect(stripLocale("/en/icons/lucide")).toBe("/icons/lucide");
+    expect(stripLocale("/en")).toBe("/");
     expect(stripLocale("/icons")).toBe("/icons");
   });
 

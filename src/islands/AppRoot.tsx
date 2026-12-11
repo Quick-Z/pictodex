@@ -1,5 +1,5 @@
 import { useEffect, useState } from "preact/hooks";
-import { t, type Locale } from "../lib/i18n";
+import { localePath, t, type Locale } from "../lib/i18n";
 import { asset, withBase } from "../lib/base";
 import {
   bag,
@@ -68,7 +68,7 @@ export default function AppRoot({ locale }: Props) {
     const path = window.location.pathname.startsWith(base)
       ? window.location.pathname.slice(base.replace(/\/$/, "").length)
       : window.location.pathname;
-    const match = path.match(/^\/(?:zh\/)?icons\/([^/]+)\/?$/);
+    const match = path.match(/^\/(?:en\/)?icons\/([^/]+)\/?$/);
     if (!match?.[1]) return;
     try {
       const key = "pictodex:recent-collections";
@@ -135,12 +135,14 @@ export default function AppRoot({ locale }: Props) {
         target.isContentEditable;
 
       if (event.key === "/" || ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k")) {
-        const input = document.querySelector<HTMLInputElement>('header input[type="search"]');
+        if (typing) return;
+        const input = document.querySelector<HTMLInputElement>('main input[type="search"], input[type="search"]');
+        event.preventDefault();
         if (input) {
-          if (typing) return;
-          event.preventDefault();
           input.focus();
           input.select();
+        } else {
+          window.location.href = localePath(locale, "/search");
         }
         return;
       }
@@ -290,7 +292,7 @@ export default function AppRoot({ locale }: Props) {
                   )}
                 </div>
                 <a
-                  href={withBase(locale === "zh" ? "/zh/bag" : "/bag")}
+                  href={localePath(locale, "/bag")}
                   class="inline-flex h-8 items-center rounded-control px-2 text-small text-secondary u-hover hover:bg-bg-hover focus-ring"
                 >
                   {t(locale, "actions.open")}

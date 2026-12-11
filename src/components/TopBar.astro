@@ -1,6 +1,5 @@
 ---
 import Icon from "./ui/Icon.astro";
-import TopBarSearch from "../islands/TopBarSearch";
 import ThemeToggle from "../islands/ThemeToggle";
 import { renderUiSvg } from "../lib/ui-icons";
 import {
@@ -59,17 +58,17 @@ const navLink =
       <span>{t(locale, "nav.collections")}</span>
     </a>
 
-    <div class="mx-auto w-full min-w-0 max-w-xl">
-      <TopBarSearch
-        locale={locale}
-        action={localePath(locale, "/search")}
-        placeholder={t(locale, "nav.search")}
-        ariaLabel={t(locale, "nav.search")}
-        client:idle
-      />
-    </div>
+    <a
+      href={localePath(locale, "/search?draw=1")}
+      class:list={[navLink, "border border-border-strong"]}
+      aria-label={t(locale, "nav.draw")}
+      title={t(locale, "nav.draw")}
+    >
+      <Icon name="pencil" size={16} />
+      <span class="hidden md:inline">{t(locale, "nav.draw")}</span>
+    </a>
 
-    <nav class="flex items-center gap-0.5" aria-label={t(locale, "nav.quickActions")}>
+    <nav class="ml-auto flex items-center gap-0.5" aria-label={t(locale, "nav.quickActions")}>
       <a
         href={localePath(locale, "/favorites")}
         class:list={[navLink, "hidden sm:inline-flex"]}

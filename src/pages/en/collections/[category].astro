@@ -12,16 +12,16 @@ export function getStaticPaths() {
 
 const { category } = Astro.props as { category: string };
 const list = collections.filter((collection) => collection.category === category);
-const title = `${category} 图标集 — 共 ${list.length} 套`;
-const description = `${list.length} 套 ${category} 分类图标集：${list.map((item) => item.name).join("、")}。支持 SVG、React、Vue、Svelte 代码。`;
+const title = `${category} icon sets — ${list.length} collections`;
+const description = `Browse ${list.length} ${category} icon sets: ${list.map((item) => item.name).join(", ")}. Free SVG, React, Vue and Svelte code.`;
 ---
 
-<Base locale="zh" path={`/collections/${slugify(category)}`} title={title} description={description}>
+<Base locale="en" path={`/collections/${slugify(category)}`} title={title} description={description}>
   <section class="mx-auto max-w-[var(--content-max)] px-4 py-8">
     <nav class="mb-4 text-caption text-tertiary" aria-label="Breadcrumb">
-      <a href={localePath("zh", "/")} class="rounded-control u-hover hover:text-text focus-ring">{t("zh", "site.name")}</a>
+      <a href={localePath("en", "/")} class="rounded-control u-hover hover:text-text focus-ring">{t("en", "site.name")}</a>
       <span class="px-1.5" aria-hidden="true">/</span>
-      <a href={localePath("zh", "/collections")} class="rounded-control u-hover hover:text-text focus-ring">{t("zh", "nav.collections")}</a>
+      <a href={localePath("en", "/collections")} class="rounded-control u-hover hover:text-text focus-ring">{t("en", "nav.collections")}</a>
       <span class="px-1.5" aria-hidden="true">/</span>
       <span class="text-secondary">{category}</span>
     </nav>
@@ -30,7 +30,7 @@ const description = `${list.length} 套 ${category} 分类图标集：${list.map
     <ul class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {list.map((summary) => (
         <li>
-          <IconSetCard summary={summary} samples={collectionSamples[summary.prefix] ?? []} locale="zh" href={localePath("zh", `/icons/${summary.prefix}`)} headingLevel="h2" />
+          <IconSetCard summary={summary} samples={collectionSamples[summary.prefix] ?? []} locale="en" href={localePath("en", `/icons/${summary.prefix}`)} headingLevel="h2" />
         </li>
       ))}
     </ul>

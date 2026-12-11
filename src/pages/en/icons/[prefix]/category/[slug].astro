@@ -17,9 +17,9 @@ const slug = Astro.params.slug!;
 const meta = getMeta(prefix);
 const category = meta.categories.find((item) => item.slug === slug);
 const count = category?.count ?? 0;
-const title = `${slug} 图标 – ${meta.name}（${count} 个）`;
-const description = `${meta.name} 中 ${count} 个 ${slug} 分类图标（${meta.license.title}）。任意图标都可复制为 SVG、React、Vue 或 Svelte 代码。`;
+const title = `${slug[0]!.toUpperCase()}${slug.slice(1)} Icons – ${meta.name} (${count} icons)`;
+const description = `Browse ${count} ${slug} icons in ${meta.name} (${meta.license.title}). Copy SVG, React, Vue or Svelte code for any icon.`;
 ---
-<Base locale="zh" path={`/icons/${prefix}/category/${slug}`} title={title} description={description} ogImage={`/og/${prefix}.png`}>
-  <CollectionView locale="zh" prefix={prefix} category={slug} />
+<Base locale="en" path={`/icons/${prefix}/category/${slug}`} title={title} description={description} ogImage={`/og/${prefix}.png`}>
+  <CollectionView locale="en" prefix={prefix} category={slug} />
 </Base>

@@ -16,9 +16,9 @@ export function getStaticPaths() {
 const prefix = Astro.params.prefix!;
 const page = Number(Astro.params.n);
 const meta = getMeta(prefix);
-const title = `${meta.name} Icons – Page ${page} · ${meta.total.toLocaleString("en-US")} icons`;
-const description = `Page ${page} of the ${meta.name} icon set: ${meta.total.toLocaleString("en-US")} ${meta.height}px icons, ${meta.license.title} licensed.`;
+const title = `${meta.name} 图标集 – 第 ${page} 页 · 共 ${meta.total.toLocaleString("en-US")} 个`;
+const description = `${meta.name} 图标集第 ${page} 页，共 ${meta.total.toLocaleString("en-US")} 个 ${meta.height}px 图标，许可证 ${meta.license.title}。`;
 ---
-<Base locale="en" path={`/icons/${prefix}/page/${page}`} title={title} description={description} noindex>
-  <CollectionView locale="en" prefix={prefix} page={page} />
+<Base locale="zh" path={`/icons/${prefix}/page/${page}`} title={title} description={description} noindex>
+  <CollectionView locale="zh" prefix={prefix} page={page} />
 </Base>

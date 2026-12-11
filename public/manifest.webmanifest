@@ -1,14 +1,14 @@
 {
-  "name": "Pictodex \u2014 icon browser",
+  "name": "Pictodex — icon browser",
   "short_name": "Pictodex",
-  "description": "Search 200+ open-source icon sets and copy SVG, React, Vue or Svelte code in one click.",
+  "description": "搜索 200 多个开源图标集，一键复制 SVG、React、Vue 或 Svelte 代码。",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#0B0B0C",
   "theme_color": "#0B0B0C",
-  "lang": "en",
+  "lang": "zh-Hans",
   "dir": "ltr",
   "categories": [
     "developer",

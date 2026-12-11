@@ -1,0 +1,9 @@
+---
+import Base from "../../layouts/Base.astro";
+import LicensesView from "../../components/LicensesView.astro";
+import { t } from "../../lib/i18n";
+---
+
+<Base locale="en" path="/licenses" title={`Licenses — ${t("en", "site.name")}`} description="How Pictodex handles icon licenses, attribution and commercial use.">
+  <LicensesView locale="en" />
+</Base>

@@ -10,7 +10,7 @@ module.exports = {
       url: [
         "http://localhost:4321/",
         "http://localhost:4321/collections",
-        "http://localhost:4321/zh",
+        "http://localhost:4321/en",
         "http://localhost:4321/icons/lucide/a-large-small",
       ],
       numberOfRuns: 3,

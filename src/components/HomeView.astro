@@ -1,5 +1,6 @@
 ---
 import SearchField from "./ui/SearchField.astro";
+import Icon from "./ui/Icon.astro";
 import HomeCollections from "../islands/HomeCollections";
 import { totals } from "../generated/collections";
 import { localePath, t, type Locale } from "../lib/i18n";
@@ -23,6 +24,13 @@ const { locale } = Astro.props;
         ariaLabel={t(locale, "nav.search")}
         size="hero"
       />
+      <a
+        href={localePath(locale, "/search?draw=1")}
+        class="mt-3 inline-flex h-9 items-center gap-2 rounded-control border border-border-strong bg-bg px-3 text-small text-text u-hover hover:bg-bg-hover focus-ring"
+      >
+        <Icon name="pencil" size={16} />
+        {locale === "zh" ? "或者画一个形状来搜索" : "Or draw a shape to search"}
+      </a>
     </div>
     <p class="flex items-center gap-2 text-caption text-tertiary">
       <span>{t(locale, "home.statCollections", { n: totals.collections })}</span>

@@ -14,7 +14,8 @@
     "theme": "Toggle theme",
     "github": "GitHub",
     "skipToContent": "Skip to content",
-    "quickActions": "Quick actions"
+    "quickActions": "Quick actions",
+    "draw": "Draw search"
   },
   "actions": {
     "copy": "Copy",

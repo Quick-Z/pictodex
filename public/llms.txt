@@ -11,7 +11,7 @@ its own license; licenses are shown on collection and icon pages.
 ## URL rules
 
 - All lowercase, words joined with hyphens, no trailing slash, no `.html`.
-- `/` — home (English). Chinese pages live under `/zh/`.
+- `/` — home (Chinese, default language). English pages live under `/en/`.
 - `/collections` — all icon sets.
 - `/collections/{category}` — icon sets filtered by collection category.
 - `/icons/{prefix}` — one icon set, first page.

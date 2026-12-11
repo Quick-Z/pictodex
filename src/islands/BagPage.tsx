@@ -13,7 +13,7 @@ import type { ChunkIcon } from "../lib/types";
 import { collections } from "../generated/collections";
 import { showToast } from "../lib/store/ui";
 import { settings } from "../lib/store/settings";
-import { withBase } from "../lib/base";
+import { localePath } from "../lib/i18n";
 import {
   type ExportMode,
   downloadBlob,
@@ -142,7 +142,7 @@ export default function BagPage({ locale }: Props) {
         <div class="mt-10 rounded-panel border border-dashed border-border px-6 py-16 text-center">
           <p class="text-h2 text-text">{t(locale, "bag.empty")}</p>
           <p class="mt-1 text-small text-secondary">{t(locale, "panel.similar")}</p>
-          <a href={withBase(locale === "zh" ? "/zh/collections" : "/collections")} class="mt-4 inline-flex h-9 items-center rounded-control bg-accent px-3 text-small font-medium text-on-accent u-hover hover:opacity-90 focus-ring">
+          <a href={localePath(locale, "/collections")} class="mt-4 inline-flex h-9 items-center rounded-control bg-accent px-3 text-small font-medium text-on-accent u-hover hover:opacity-90 focus-ring">
             {t(locale, "nav.collections")}
           </a>
         </div>
@@ -154,7 +154,7 @@ export default function BagPage({ locale }: Props) {
               <section key={prefix}>
                 <div class="flex items-center justify-between">
                   <h2 class="text-h2 text-text">
-                    <a href={withBase(locale === "zh" ? `/zh/icons/${prefix}` : `/icons/${prefix}`)} class="rounded-control u-hover hover:text-accent focus-ring">
+                    <a href={localePath(locale, `/icons/${prefix}`)} class="rounded-control u-hover hover:text-accent focus-ring">
                       {collection?.name ?? prefix}
                     </a>{" "}
                     <span class="text-caption font-normal text-tertiary">{items.length}</span>
@@ -171,7 +171,7 @@ export default function BagPage({ locale }: Props) {
                   {items.map((item) => (
                     <li key={item.name} class="group relative">
                       <a
-                        href={withBase(locale === "zh" ? `/zh/icons/${prefix}/${item.name}` : `/icons/${prefix}/${item.name}`)}
+                        href={localePath(locale, `/icons/${prefix}/${item.name}`)}
                         class="icon-tile u-hover focus-ring !h-[76px] !w-full flex-col gap-1"
                         data-named="true"
                         title={item.name}

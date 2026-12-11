@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { ChunkIcon, CollectionMeta } from "../lib/types";
 import { loadAllIcons } from "../lib/data.client";
-import { t, type Locale } from "../lib/i18n";
+import { localePath, t, type Locale } from "../lib/i18n";
 import { copyIcon, downloadSvg } from "../lib/actions";
 import { settings, updateSettings } from "../lib/store/settings";
 import { showToast } from "../lib/store/ui";
@@ -18,7 +18,6 @@ import { searchIcons } from "../lib/search/engine";
 import { loadGlobalIndex, globalSearch } from "../lib/search/service";
 import { searchIndex } from "../generated/search";
 import GraphView from "./GraphView";
-import { withBase } from "../lib/base";
 
 interface Props {
   locale: Locale;
@@ -580,7 +579,7 @@ export default function IconGrid(props: Props) {
               {crossSets.map((item, index) => (
                 <span key={item.prefix}>
                   {index > 0 && "、"}
-                  <a class="text-accent underline-offset-2 hover:underline" href={withBase(`${locale === "zh" ? "/zh" : ""}/icons/${item.prefix}?q=${encodeURIComponent(query)}`)}>
+                  <a class="text-accent underline-offset-2 hover:underline" href={localePath(locale, `/icons/${item.prefix}`) + `?q=${encodeURIComponent(query)}`}>
                     {item.prefix} {item.count}
                   </a>
                 </span>

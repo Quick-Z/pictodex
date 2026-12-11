@@ -101,7 +101,7 @@ ICON_PAGE_LIMIT=200 pnpm build   # cap icon pages per set (dev / quick CI)
 ## Verified locally
 
 Lighthouse (mobile, simulated slow 4G), three runs each, all four categories
-**100**: `/`, `/collections`, `/zh`, `/icons/lucide/a-large-small`.
+**100**: `/`, `/collections`, `/en`, `/icons/lucide/a-large-small`.
 
 | Metric | Result |
 | --- | --- |
@@ -152,7 +152,7 @@ src/lib/formats/           one module per copy-format family
 src/lib/export/            zip / sprite / JSON / share links
 src/lib/search/            query parser, engine, worker service
 src/lib/store/             settings, bag, favourites, selection, UI signals
-src/pages/**               en at root, zh under /zh
+src/pages/**               zh at root (default), en under /en
 tests/**                   Vitest unit tests
 ```
 

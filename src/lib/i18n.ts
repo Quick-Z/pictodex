@@ -4,7 +4,7 @@ import zh from "../i18n/zh.json";
 
 export const locales = ["en", "zh"] as const;
 export type Locale = (typeof locales)[number];
-export const defaultLocale: Locale = "en";
+export const defaultLocale: Locale = "zh";
 
 export type Dictionary = typeof en;
 
@@ -35,14 +35,16 @@ export function t(
 export function localePath(locale: Locale, path: string): string {
   const clean = path === "/" ? "" : path;
   if (locale === defaultLocale) return withBase(clean || "/");
-  return withBase(`/zh${clean}` || "/zh");
+  return withBase(`/en${clean}` || "/en");
 }
 
 export function localeFromPath(pathname: string): Locale {
-  return pathname === "/zh" || pathname.startsWith("/zh/") ? "zh" : "en";
+  return pathname === "/en" || pathname.startsWith("/en/") ? "en" : "zh";
 }
 
 export function stripLocale(pathname: string): string {
+  if (pathname === "/en") return "/";
+  if (pathname.startsWith("/en/")) return pathname.slice(3) || "/";
   if (pathname === "/zh") return "/";
   if (pathname.startsWith("/zh/")) return pathname.slice(3) || "/";
   return pathname;

@@ -1,0 +1,9 @@
+---
+import Base from "../../layouts/Base.astro";
+import FavoritesPage from "../../islands/FavoritesPage";
+import { t } from "../../lib/i18n";
+---
+
+<Base locale="en" path="/favorites" title={`${t("en", "favorites.title")} — ${t("en", "site.name")}`} description="Icons, icon sets and recently copied icons you saved, stored locally." noindex>
+  <FavoritesPage locale="en" client:idle />
+</Base>

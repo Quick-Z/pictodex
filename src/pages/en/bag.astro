@@ -1,0 +1,9 @@
+---
+import Base from "../../layouts/Base.astro";
+import BagPage from "../../islands/BagPage";
+import { t } from "../../lib/i18n";
+---
+
+<Base locale="en" path="/bag" title={`${t("en", "bag.title")} — ${t("en", "site.name")}`} description="Batch export selected icons as SVG files, component files, an SVG sprite or Iconify JSON." noindex>
+  <BagPage locale="en" client:idle />
+</Base>

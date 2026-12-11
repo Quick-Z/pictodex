@@ -43,9 +43,9 @@ function walk(dir: string): string[] {
 
 function classify(file: string): PageKind {
   const path = relative(DIST, file).replace(/\\/g, "/");
-  if (path === "index.html" || path === "zh/index.html") return "home";
-  if (/^(zh\/)?icons\/[^/]+\/(?!page\/|category\/)[^/]+\/index\.html$/.test(path)) return "icon";
-  if (/^(zh\/)?(icons|collections|search|bag|favorites|settings|about|licenses)/.test(path)) {
+  if (path === "index.html" || path === "en/index.html") return "home";
+  if (/^(en\/)?icons\/[^/]+\/(?!page\/|category\/)[^/]+\/index\.html$/.test(path)) return "icon";
+  if (/^(en\/)?(icons|collections|search|bag|favorites|settings|about|licenses)/.test(path)) {
     return "collection";
   }
   return "other";
