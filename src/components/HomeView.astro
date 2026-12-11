@@ -2,6 +2,7 @@
 import SearchField from "./ui/SearchField.astro";
 import Icon from "./ui/Icon.astro";
 import HomeCollections from "../islands/HomeCollections";
+import HomeFeatured from "./HomeFeatured.astro";
 import { totals } from "../generated/collections";
 import { localePath, t, type Locale } from "../lib/i18n";
 
@@ -39,7 +40,9 @@ const { locale } = Astro.props;
     </p>
   </div>
 
-  <div class="flex items-baseline gap-3 pb-3">
+  <HomeFeatured locale={locale} />
+
+  <div class="mt-8 flex items-baseline gap-3 pb-3">
     <h2 class="text-h2 text-text">{t(locale, "home.collectionsHeading")}</h2>
     <a
       href={localePath(locale, "/collections")}

@@ -1,0 +1,68 @@
+---
+import { getCollections, getIcons, getMeta } from "../lib/data.server";
+import { localePath, type Locale } from "../lib/i18n";
+import { categoryLabel } from "../lib/categories";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const collections = getCollections();
+const featured = collections.find((collection) => collection.prefix === "lucide") ?? collections[0];
+const meta = featured ? getMeta(featured.prefix) : null;
+const icons = featured ? getIcons(featured.prefix) : [];
+const preferred = [
+  "search", "house", "user", "settings", "heart", "star", "plus", "check",
+  "x", "arrow-right", "arrow-left", "calendar", "clock", "mail", "bell",
+  "download", "upload", "trash-2", "pencil", "copy", "link", "file",
+  "folder", "image", "camera", "play", "pause", "volume-2", "wifi", "lock",
+  "eye", "menu", "external-link", "refresh-cw", "filter", "tag",
+  "shopping-cart", "credit-card", "map-pin", "globe", "message-circle",
+  "send", "bookmark", "shield", "zap", "sun", "moon", "code",
+];
+const byName = new Map(icons.map((icon) => [icon.name, icon]));
+const picks = preferred
+  .map((name) => byName.get(name))
+  .filter((icon): icon is NonNullable<typeof icon> => Boolean(icon))
+  .slice(0, 48);
+const collectionPath = featured ? localePath(locale, `/icons/${featured.prefix}`) : localePath(locale, "/collections");
+---
+
+{
+  featured && meta && picks.length > 0 && (
+    <section class="mx-auto max-w-[var(--content-max)] px-4 pb-2">
+      <div class="flex items-baseline gap-3 pb-3">
+        <h2 class="text-h2 text-text">{locale === "zh" ? "常用图标" : "Popular icons"}</h2>
+        <a href={collectionPath} class="rounded-control text-small text-secondary u-hover hover:text-text focus-ring">
+          {featured.name} →
+        </a>
+        <span class="ml-auto text-caption text-tertiary">
+          {categoryLabel(featured.category, locale)}
+        </span>
+      </div>
+      <ul class="grid grid-cols-6 gap-1 sm:grid-cols-8 md:grid-cols-10 xl:grid-cols-12">
+        {picks.map((icon) => (
+          <li>
+            <a
+              href={localePath(locale, `/icons/${featured.prefix}/${icon.name}`)}
+              class="icon-tile u-hover focus-ring"
+              data-density="m"
+              title={icon.name}
+              aria-label={`${icon.name}，${meta.name}`}
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="28"
+                height="28"
+                viewBox={`0 0 ${icon.width} ${icon.height}`}
+                aria-hidden="true"
+                set:html={icon.body}
+              />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
