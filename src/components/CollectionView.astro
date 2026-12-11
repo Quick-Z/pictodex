@@ -5,6 +5,7 @@ import IconPanel from "../islands/IconPanel";
 import FavoriteButton from "../islands/FavoriteButton";
 import { licenseGroup, licenseLabel } from "../lib/license";
 import { t, localePath, type Locale } from "../lib/i18n";
+import { categoryLabel } from "../lib/categories";
 import { clientMeta, getIcons, getMeta, PAGE_SIZE } from "../lib/data.server";
 import type { ChunkIcon } from "../lib/types";
 
@@ -36,7 +37,7 @@ const initial: ChunkIcon[] = pickInitial(all.slice(start, start + PAGE_SIZE));
 const basePath = localePath(locale, `/icons/${prefix}`);
 const categorySlug = category;
 const title = category
-  ? `${meta.name} · ${category}`
+  ? `${meta.name} · ${categoryLabel(category, locale)}`
   : page > 1
     ? `${meta.name} · page ${page}`
     : meta.name;
@@ -47,7 +48,6 @@ const intro = locale === "zh"
   ? `${meta.name} 是一套包含 ${meta.total.toLocaleString("en-US")} 个图标的开源图标集，参考网格 ${meta.height}px，作者 ${meta.author.name}，许可证 ${license}。${meta.category ? `所属分类：${meta.category}。` : ""}每个图标都可复制为 SVG、React、Vue、Svelte 等格式，或下载为 PNG。`
   : `${meta.name} is an open-source icon set with ${meta.total.toLocaleString("en-US")} icons drawn on a ${meta.height}px grid by ${meta.author.name}, licensed under ${license}.${meta.category ? ` Collection category: ${meta.category}.` : ""} Every icon can be copied as SVG, React, Vue or Svelte, or downloaded as PNG.`;
 
-const categoryLinks = meta.categories.slice(0, 18);
 
 const site = Astro.site ?? new URL("https://pictodex.dev");
 const collectionLd = {
@@ -94,7 +94,7 @@ function safeJson(value: unknown): string {
       <>
         <a href={basePath} class="rounded-control u-hover hover:text-text focus-ring">{meta.name}</a>
         <span aria-hidden="true">›</span>
-        <span class="text-secondary">{category}</span>
+        <span class="text-secondary">{categoryLabel(category, locale)}</span>
       </>
     ) : (
       <span class="text-secondary">{meta.name}</span>
@@ -160,24 +160,8 @@ function safeJson(value: unknown): string {
     </div>
   </div>
 
-  <p class="mt-3 max-w-3xl text-small text-secondary">{intro}</p>
+  <p class="mt-3 line-clamp-2 max-w-3xl text-small text-secondary">{intro}</p>
 
-  <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-caption">
-    {categoryLinks.map((item) => (
-      <a
-        href={`${basePath}/category/${item.slug}`}
-        class:list={[
-          "rounded-control text-tertiary u-hover hover:text-text focus-ring",
-          item.slug === categorySlug ? "text-accent" : "",
-        ]}
-      >
-        {item.slug} <span class="opacity-60">{item.count}</span>
-      </a>
-    ))}
-    <a href={localePath(locale, "/licenses")} class="rounded-control text-tertiary u-hover hover:text-text focus-ring">
-      {t(locale, "panel.license")} →
-    </a>
-  </div>
 </section>
 
 <IconGrid

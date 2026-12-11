@@ -57,6 +57,9 @@ const navLink =
       <Icon name="grid-2x2" size={16} />
       <span>{t(locale, "nav.collections")}</span>
     </a>
+    <a href={localePath(locale, "/collections")} class:list={[navLink, "md:hidden"]} aria-label={t(locale, "nav.collections")}>
+      <Icon name="grid-2x2" size={16} />
+    </a>
 
     <a
       href={localePath(locale, "/search?draw=1")}
@@ -66,6 +69,7 @@ const navLink =
     >
       <Icon name="pencil" size={16} />
       <span class="hidden md:inline">{t(locale, "nav.draw")}</span>
+      <span class="text-caption md:hidden">{locale === "zh" ? "手绘" : "Draw"}</span>
     </a>
 
     <nav class="ml-auto flex items-center gap-0.5" aria-label={t(locale, "nav.quickActions")}>

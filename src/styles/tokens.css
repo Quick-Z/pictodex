@@ -362,8 +362,8 @@ dialog.drawer::backdrop {
   justify-content: center;
   position: relative;
   color: var(--text);
-  background: transparent;
-  border: 1.5px solid transparent;
+  background: var(--bg-subtle);
+  border: 1px solid transparent;
   padding: 0;
   cursor: pointer;
 }

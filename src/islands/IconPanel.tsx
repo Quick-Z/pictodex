@@ -148,9 +148,10 @@ export default function IconPanel({ locale, meta }: Props) {
     <>
       <div class="scrim fixed inset-0 z-40 xl:hidden" onClick={close} aria-hidden="true" />
       <aside
-        class="fixed inset-y-0 right-0 z-50 w-full max-w-[420px] overflow-y-auto border-l border-border bg-bg shadow-[var(--shadow-float)] xl:top-[var(--topbar-height)] xl:w-[var(--panel-width)] xl:max-w-none xl:shadow-none"
+        class="fixed inset-x-0 bottom-0 z-50 max-h-[88dvh] w-full overflow-y-auto rounded-t-panel border-t border-border bg-bg shadow-[var(--shadow-float)] md:inset-y-0 md:left-auto md:right-0 md:max-h-none md:max-w-[420px] md:rounded-none md:border-l md:border-t-0 xl:top-[var(--topbar-height)] xl:w-[var(--panel-width)] xl:max-w-none xl:shadow-none"
         aria-label={`${icon.name} — ${meta.name}`}
       >
+        <div class="mx-auto mt-2 h-1 w-10 rounded-pill bg-border-strong md:hidden" aria-hidden="true" />
         <IconDetail
           locale={locale}
           icon={{ ...icon, prefix: meta.prefix }}

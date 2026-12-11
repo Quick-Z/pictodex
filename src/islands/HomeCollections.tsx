@@ -4,7 +4,7 @@ import { localePath, t, type Locale } from "../lib/i18n";
 import { licenseGroup, licenseLabel } from "../lib/license";
 import { settings, updateSettings } from "../lib/store/settings";
 import { favoriteCollections, hydrateFavorites } from "../lib/store/favorites";
-import type { CollectionSummary, StyleFlag } from "../lib/types";
+import type { CollectionSummary } from "../lib/types";
 import { useEffect } from "preact/hooks";
 
 interface Props {
@@ -26,7 +26,6 @@ export default function HomeCollections({ locale }: Props) {
   const [query, setQuery] = useState("");
   const [categories, setCategories] = useState<string[]>([]);
   const [license, setLicense] = useState(settings.value.license);
-  const [styles, setStyles] = useState<string[]>([]);
   const [sort, setSort] = useState<"recommended" | "name" | "count" | "updated">("recommended");
   const [recent, setRecent] = useState<string[]>([]);
   const [favs, setFavs] = useState<string[]>([]);
@@ -40,17 +39,11 @@ export default function HomeCollections({ locale }: Props) {
     () => [...new Set(collections.map((c) => c.category).filter(Boolean))],
     [],
   );
-  const allStyles = useMemo(
-    () => [...new Set(collections.flatMap((collection) => collection.styles))],
-    [],
-  );
-
   const filtered = useMemo(() => {
     const rank = new Map([["lucide", 0], ["tabler", 1], ["mdi", 2]]);
     const result = collections.filter((collection) => {
       if (license !== "all" && licenseGroup(collection.license) !== license) return false;
       if (categories.length && !categories.includes(collection.category)) return false;
-      if (styles.length && !styles.some((style) => collection.styles.includes(style as StyleFlag))) return false;
       const q = query.trim().toLowerCase();
       if (!q) return true;
       return (
@@ -71,7 +64,7 @@ export default function HomeCollections({ locale }: Props) {
           (a, b) => (rank.get(a.prefix) ?? 99) - (rank.get(b.prefix) ?? 99) || a.name.localeCompare(b.name),
         );
     }
-  }, [query, categories, license, sort, styles]);
+  }, [query, categories, license, sort]);
 
   const recentCollections = recent
     .map((prefix) => collections.find((collection) => collection.prefix === prefix))
@@ -80,13 +73,24 @@ export default function HomeCollections({ locale }: Props) {
     .map((prefix) => collections.find((collection) => collection.prefix === prefix))
     .filter((value): value is CollectionSummary => Boolean(value));
 
+  const grouped = useMemo(() => {
+    const map = new Map<string, CollectionSummary[]>();
+    for (const collection of filtered) {
+      const key = collection.category || (locale === "zh" ? "其他" : "Other");
+      const list = map.get(key) ?? [];
+      list.push(collection);
+      map.set(key, list);
+    }
+    return [...map.entries()];
+  }, [filtered, locale]);
+
   function card(collection: CollectionSummary) {
     const group = licenseGroup(collection.license);
     const licenseText = licenseLabel(collection.license);
     return (
       <li key={collection.prefix}>
-        <article class="group relative flex flex-col rounded-cell border border-border bg-bg u-hover hover:bg-bg-subtle">
-          <div class="flex items-start justify-between gap-2 p-4 pb-3">
+        <article class="group relative flex h-full flex-col rounded-panel border border-border bg-bg p-4 u-hover hover:border-border-strong hover:bg-bg-subtle">
+          <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
               <h3 class="truncate text-h2 text-text">
                 <a
@@ -96,25 +100,20 @@ export default function HomeCollections({ locale }: Props) {
                   {collection.name}
                 </a>
               </h3>
-              <p class="mt-0.5 truncate text-small text-secondary">
-                {t(locale, "collection.author", { author: collection.author.name })}
-                <span class="text-tertiary"> · {collection.prefix}</span>
+              <p class="mt-0.5 truncate text-caption text-tertiary">
+                {collection.author.name}
+                <span> · </span>
+                {licenseText}
               </p>
             </div>
-            <span
-              class={`shrink-0 rounded-pill border px-2 py-0.5 text-caption ${group === "attribution" ? "border-warning/40 text-warning" : "border-border text-tertiary"}`}
-              title={collection.license.url}
-            >
-              {licenseText}
-            </span>
           </div>
-          <div class="mx-4 flex items-center gap-3 rounded-cell border border-border/60 bg-bg-subtle px-3 py-3">
+          <div class="mt-3 flex items-center justify-between gap-1 text-text">
             {(collectionSamples[collection.prefix] ?? []).map((sample) => (
-              <span key={sample.name} class="inline-flex text-text" title={sample.name}>
+              <span key={sample.name} class="flex h-8 flex-1 items-center justify-center rounded-control bg-bg-subtle" title={sample.name}>
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
-                  width="24"
-                  height="24"
+                  width="20"
+                  height="20"
                   viewBox={`0 0 ${collection.height} ${collection.height}`}
                   aria-hidden="true"
                   dangerouslySetInnerHTML={{ __html: sample.body }}
@@ -122,15 +121,12 @@ export default function HomeCollections({ locale }: Props) {
               </span>
             ))}
           </div>
-          <div class="mt-3 flex items-center gap-3 px-4 pb-4 text-caption text-tertiary">
+          <div class="mt-3 flex items-center gap-2 text-caption text-tertiary">
             <span>{t(locale, "collection.icons", { n: collection.total.toLocaleString("en-US") })}</span>
             <span aria-hidden="true">·</span>
             <span>{collection.height}px</span>
-            {collection.category && (
-              <>
-                <span aria-hidden="true">·</span>
-                <span class="truncate">{collection.category}</span>
-              </>
+            {group === "attribution" && (
+              <span class="ml-auto rounded-pill border border-warning/40 px-1.5 text-warning">{licenseText}</span>
             )}
           </div>
         </article>
@@ -140,84 +136,75 @@ export default function HomeCollections({ locale }: Props) {
 
   return (
     <div>
-      <div class="flex flex-col gap-3 pb-4">
-        <div class="flex flex-wrap items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2 pb-4">
+        <div class="relative flex h-9 min-w-[220px] flex-1 items-center gap-2 rounded-control border border-border-strong bg-bg-subtle pl-2.5 pr-2 focus-within:border-accent">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" class="text-tertiary" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
           <input
             type="search"
             value={query}
             onInput={(event) => setQuery((event.target as HTMLInputElement).value)}
-            placeholder={locale === "zh" ? "筛选图标集名称、前缀、作者…" : "Filter sets by name, prefix or author…"}
+            placeholder={locale === "zh" ? "筛选图标集…" : "Filter sets…"}
             aria-label={t(locale, "home.placeholder")}
-            class="h-10 min-w-0 flex-1 rounded-control border border-border-strong bg-bg-subtle px-3 text-body text-text outline-none placeholder:text-tertiary focus:border-accent"
+            class="min-w-0 flex-1 bg-transparent text-small text-text outline-none placeholder:text-tertiary"
           />
-          <select
-            value={license}
-            onChange={(event) => {
-              const value = (event.target as HTMLSelectElement).value as typeof license;
-              setLicense(value);
-              updateSettings({ license: value });
-            }}
-            class="h-10 rounded-control border border-border-strong bg-bg px-2 text-small text-text focus-ring"
-            aria-label={t(locale, "settingsPage.license")}
-          >
-            <option value="all">{t(locale, "settingsPage.all")}</option>
-            <option value="free">{t(locale, "settingsPage.free")}</option>
-            <option value="attribution">{t(locale, "settingsPage.attribution")}</option>
-            <option value="other">{t(locale, "settingsPage.other")}</option>
-          </select>
-          <select
-            value={sort}
-            onChange={(event) => setSort((event.target as HTMLSelectElement).value as typeof sort)}
-            class="h-10 rounded-control border border-border-strong bg-bg px-2 text-small text-text focus-ring"
-            aria-label="Sort"
-          >
-            <option value="recommended">{locale === "zh" ? "推荐" : "Recommended"}</option>
-            <option value="name">{locale === "zh" ? "名称" : "Name"}</option>
-            <option value="count">{locale === "zh" ? "图标数量" : "Icon count"}</option>
-            <option value="updated">{locale === "zh" ? "最近更新" : "Recently updated"}</option>
-          </select>
         </div>
-        <div class="flex flex-wrap gap-1.5">
-          {allStyles.map((style) => (
+        <select
+          value={license}
+          onChange={(event) => {
+            const value = (event.target as HTMLSelectElement).value as typeof license;
+            setLicense(value);
+            updateSettings({ license: value });
+          }}
+          class="h-9 rounded-control border border-border-strong bg-bg px-2 text-small text-text focus-ring"
+          aria-label={t(locale, "settingsPage.license")}
+        >
+          <option value="all">{t(locale, "settingsPage.all")}</option>
+          <option value="free">{t(locale, "settingsPage.free")}</option>
+          <option value="attribution">{t(locale, "settingsPage.attribution")}</option>
+          <option value="other">{t(locale, "settingsPage.other")}</option>
+        </select>
+        <select
+          value={sort}
+          onChange={(event) => setSort((event.target as HTMLSelectElement).value as typeof sort)}
+          class="h-9 rounded-control border border-border-strong bg-bg px-2 text-small text-text focus-ring"
+          aria-label="Sort"
+        >
+          <option value="recommended">{locale === "zh" ? "推荐" : "Recommended"}</option>
+          <option value="name">{locale === "zh" ? "名称" : "Name"}</option>
+          <option value="count">{locale === "zh" ? "图标数量" : "Icon count"}</option>
+          <option value="updated">{locale === "zh" ? "最近更新" : "Recently updated"}</option>
+        </select>
+      </div>
+
+      {allCategories.length > 1 && (
+        <div class="flex flex-wrap gap-1.5 pb-4">
+          <button
+            type="button"
+            class="chip u-hover focus-ring"
+            aria-pressed={categories.length === 0}
+            onClick={() => setCategories([])}
+          >
+            {locale === "zh" ? "全部" : "All"}
+          </button>
+          {allCategories.map((category) => (
             <button
-              key={style}
+              key={category}
               type="button"
               class="chip u-hover focus-ring"
-              aria-pressed={styles.includes(style)}
+              aria-pressed={categories.includes(category)}
               onClick={() =>
-                setStyles((current) =>
-                  current.includes(style)
-                    ? current.filter((value) => value !== style)
-                    : [...current, style],
+                setCategories((current) =>
+                  current.includes(category)
+                    ? current.filter((value) => value !== category)
+                    : [...current, category],
                 )
               }
             >
-              {style}
+              {category}
             </button>
           ))}
         </div>
-        {allCategories.length > 0 && (
-          <div class="flex flex-wrap gap-1.5">
-            {allCategories.map((category) => (
-              <button
-                key={category}
-                type="button"
-                class="chip u-hover focus-ring"
-                aria-pressed={categories.includes(category)}
-                onClick={() =>
-                  setCategories((current) =>
-                    current.includes(category)
-                      ? current.filter((value) => value !== category)
-                      : [...current, category],
-                  )
-                }
-              >
-                {category}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
+      )}
 
       {recentCollections.length > 0 && (
         <section class="mb-6">
@@ -258,9 +245,19 @@ export default function HomeCollections({ locale }: Props) {
       {filtered.length === 0 ? (
         <p class="py-12 text-center text-body text-secondary">{t(locale, "home.empty")}</p>
       ) : (
-        <ul class="grid grid-cols-1 gap-4 pb-4 sm:grid-cols-2 xl:grid-cols-3">
-          {filtered.map(card)}
-        </ul>
+        <div class="space-y-8">
+          {grouped.map(([category, list]) => (
+            <section key={category}>
+              <div class="flex items-baseline gap-2 pb-2">
+                <h2 class="text-h2 text-text">{category}</h2>
+                <span class="text-caption text-tertiary">{list.length}</span>
+              </div>
+              <ul class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+                {list.map(card)}
+              </ul>
+            </section>
+          ))}
+        </div>
       )}
     </div>
   );

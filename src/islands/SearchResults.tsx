@@ -125,6 +125,8 @@ export default function SearchResults({ locale }: Props) {
 
   const collectionName = (prefix: string) =>
     collections.find((collection) => collection.prefix === prefix)?.name ?? prefix;
+  const collectionShort = (prefix: string) =>
+    ({ lucide: "Lucide", tabler: "Tabler", mdi: "MDI" })[prefix] ?? prefix;
 
   const licenseFilter = settings.value.license;
   const visibleSets = collections.filter((collection) => {
@@ -151,28 +153,57 @@ export default function SearchResults({ locale }: Props) {
     const icon = icons.get(`${hit.prefix}:${hit.name}`);
     return (
       <li key={`${hit.prefix}:${hit.name}`}>
-        <div class="flex min-w-0 items-center gap-2 rounded-cell border border-transparent p-1 u-hover hover:border-border hover:bg-bg-subtle">
-          <a
-            href={localePath(locale, `/icons/${hit.prefix}/${hit.name}`)}
-            class="flex min-w-0 flex-1 items-center gap-2 rounded-control focus-ring"
-            title={`${hit.prefix}:${hit.name}`}
-          >
-            <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-bg-subtle text-text">
-              {icon ? (
-                <svg width="22" height="22" viewBox={`0 0 ${icon.width} ${icon.height}`} aria-hidden="true" dangerouslySetInnerHTML={{ __html: icon.body }} />
-              ) : (
-                <span class="h-4 w-4 animate-pulse rounded bg-bg-hover" />
-              )}
-            </span>
-            <span class="min-w-0">
-              <span class="block truncate font-mono text-small text-text">{highlighted(hit.name, hit.ranges)}</span>
-              <span class="block truncate text-caption text-tertiary">{collectionName(hit.prefix)}</span>
-            </span>
-          </a>
-        </div>
+        <a
+          href={localePath(locale, `/icons/${hit.prefix}/${hit.name}`)}
+          class="flex min-w-0 flex-col items-center gap-1 rounded-cell px-1 py-2 text-center u-hover hover:bg-bg-subtle focus-ring"
+          title={`${hit.name} · ${collectionName(hit.prefix)}`}
+        >
+          <span class="flex h-9 w-9 items-center justify-center rounded-control bg-bg-subtle text-text">
+            {icon ? (
+              <svg width="22" height="22" viewBox={`0 0 ${icon.width} ${icon.height}`} aria-hidden="true" dangerouslySetInnerHTML={{ __html: icon.body }} />
+            ) : (
+              <span class="h-4 w-4 animate-pulse rounded bg-bg-hover" />
+            )}
+          </span>
+          <span class="block w-full truncate text-caption text-text">{highlighted(hit.name, hit.ranges)}</span>
+          <span class="block w-full truncate text-caption text-tertiary">{collectionShort(hit.prefix)}</span>
+        </a>
       </li>
     );
   }
+
+  const filterList = (
+    <>
+      <ul class="mt-2 space-y-1">
+        {visibleSets.map((collection) => (
+          <li key={collection.prefix}>
+            <label class="flex cursor-pointer items-center gap-2 rounded-control px-1.5 py-1 text-small text-secondary u-hover hover:bg-bg-hover">
+              <input
+                type="checkbox"
+                checked={sets.includes(collection.prefix)}
+                onChange={() => toggleSet(collection.prefix)}
+                class="h-3.5 w-3.5 accent-[var(--accent)]"
+              />
+              <span class="truncate">{collection.name}</span>
+              <span class="ml-auto text-caption text-tertiary">{collection.total.toLocaleString("en-US")}</span>
+            </label>
+          </li>
+        ))}
+      </ul>
+      {sets.length > 0 && (
+        <button
+          type="button"
+          class="mt-2 rounded-control px-1.5 text-caption text-accent u-hover hover:opacity-80 focus-ring"
+          onClick={() => {
+            setSets([]);
+            setParams({ sets: null });
+          }}
+        >
+          {t(locale, "actions.clearAll")}
+        </button>
+      )}
+    </>
+  );
 
   return (
     <div class="mx-auto max-w-[var(--content-max)] px-4 py-6 pb-24">
@@ -214,41 +245,29 @@ export default function SearchResults({ locale }: Props) {
       {!ready && (
         <p class="mt-2 text-caption text-tertiary">{t(locale, "search.loadingIndex")}</p>
       )}
-      <p class="mt-2 text-caption text-tertiary">
-        {t(locale, "search.syntax")}: <span class="font-mono">'exact</span> · <span class="font-mono">^prefix</span> · <span class="font-mono">suffix$</span> · <span class="font-mono">!exclude</span> · <span class="font-mono">`a b`</span>
-      </p>
+      <details class="mt-2 text-caption text-tertiary">
+        <summary class="cursor-pointer rounded-control u-hover hover:text-text focus-ring">
+          {t(locale, "search.syntax")}
+        </summary>
+        <p class="pt-1">
+          <span class="font-mono">'exact</span> · <span class="font-mono">^prefix</span> · <span class="font-mono">suffix$</span> · <span class="font-mono">!exclude</span> · <span class="font-mono">`a b`</span>
+        </p>
+      </details>
 
       <div class="mt-4 grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
         <aside class="min-w-0">
-          <h2 class="text-small font-semibold text-text">{t(locale, "search.filters")}</h2>
-          <ul class="mt-2 space-y-1">
-            {visibleSets.map((collection) => (
-              <li key={collection.prefix}>
-                <label class="flex cursor-pointer items-center gap-2 rounded-control px-1.5 py-1 text-small text-secondary u-hover hover:bg-bg-hover">
-                  <input
-                    type="checkbox"
-                    checked={sets.includes(collection.prefix)}
-                    onChange={() => toggleSet(collection.prefix)}
-                    class="h-3.5 w-3.5 accent-[var(--accent)]"
-                  />
-                  <span class="truncate">{collection.name}</span>
-                  <span class="ml-auto text-caption text-tertiary">{collection.total.toLocaleString("en-US")}</span>
-                </label>
-              </li>
-            ))}
-          </ul>
-          {sets.length > 0 && (
-            <button
-              type="button"
-              class="mt-2 rounded-control px-1.5 text-caption text-accent u-hover hover:opacity-80 focus-ring"
-              onClick={() => {
-                setSets([]);
-                setParams({ sets: null });
-              }}
-            >
-              {t(locale, "actions.clearAll")}
-            </button>
-          )}
+          <details class="lg:hidden">
+            <summary class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-control border border-border-strong px-3 text-small text-text u-hover hover:bg-bg-hover focus-ring">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"></path></svg>
+              {t(locale, "search.filters")}
+              {sets.length > 0 && <span class="rounded-pill bg-accent px-1.5 text-caption text-on-accent">{sets.length}</span>}
+            </summary>
+            <div class="mt-3 rounded-panel border border-border bg-bg-subtle p-3">{filterList}</div>
+          </details>
+          <div class="hidden lg:block">
+            <h2 class="text-small font-semibold text-text">{t(locale, "search.filters")}</h2>
+            {filterList}
+          </div>
         </aside>
 
         <div class="min-h-[60vh] min-w-0">
@@ -269,12 +288,12 @@ export default function SearchResults({ locale }: Props) {
                       {t(locale, "actions.viewAll")}
                     </a>
                   </div>
-                  <ul class="mt-2 grid gap-1 sm:grid-cols-2 xl:grid-cols-3">{items.map(renderHit)}</ul>
+                  <ul class="mt-2 grid grid-cols-4 gap-1 sm:grid-cols-6 md:grid-cols-8 xl:grid-cols-10">{items.map(renderHit)}</ul>
                 </section>
               ))}
             </div>
           ) : (
-            <ul class="grid gap-1 sm:grid-cols-2 xl:grid-cols-3">{hits.map(renderHit)}</ul>
+            <ul class="grid grid-cols-4 gap-1 sm:grid-cols-6 md:grid-cols-8 xl:grid-cols-10">{hits.map(renderHit)}</ul>
           )}
         </div>
       </div>

@@ -75,6 +75,7 @@ export default function IconDetail(props: Props) {
   const [rotate, setRotate] = useState<0 | 90 | 180 | 270>(0);
   const [format, setFormat] = useState<CopyFormat>(settings.value.format);
   const [formatMenu, setFormatMenu] = useState(false);
+  const [tab, setTab] = useState<"style" | "code" | "download">("style");
 
   const strokeIcon = /stroke="/.test(icon.body);
   const customized = Boolean(color || strokeWidth || flipH || flipV || rotate);
@@ -329,6 +330,26 @@ export default function IconDetail(props: Props) {
           )}
         </div>
 
+        <div class="flex gap-1 border-t border-border px-4 pt-3" role="tablist">
+          {(["style", "code", "download"] as const).map((value) => (
+            <button
+              key={value}
+              type="button"
+              role="tab"
+              aria-selected={tab === value}
+              class={[
+                "rounded-control px-3 py-1.5 text-small u-hover focus-ring",
+                tab === value ? "bg-accent-subtle text-accent" : "text-secondary hover:bg-bg-hover",
+              ].join(" ")}
+              onClick={() => setTab(value)}
+            >
+              {t(locale, value === "style" ? "panel.customize" : value === "code" ? "panel.code" : "panel.download")}
+            </button>
+          ))}
+        </div>
+
+        {tab === "style" && (
+        <>
         <section class="border-t border-border px-4 py-3">
           <h3 class="text-small font-semibold text-text">{t(locale, "panel.customize")}</h3>
           <div class="mt-2 flex flex-wrap items-center gap-1.5">
@@ -427,7 +448,10 @@ export default function IconDetail(props: Props) {
             </div>
           </div>
         </section>
+        </>
+        )}
 
+        {tab === "code" && (
         <section class="border-t border-border px-4 py-3">
           <div class="flex items-center justify-between">
             <h3 class="text-small font-semibold text-text">{t(locale, "panel.code")}</h3>
@@ -444,7 +468,9 @@ export default function IconDetail(props: Props) {
           <pre class="mt-2 max-h-56 min-w-0 overflow-auto rounded-cell border border-border bg-bg-subtle p-3 font-mono text-code text-text"><code dangerouslySetInnerHTML={{ __html: highlighted }} /></pre>
           <p class="mt-1 font-mono text-caption text-tertiary">{formatted.filename}</p>
         </section>
+        )}
 
+        {tab === "download" && (
         <section class="border-t border-border px-4 py-3">
           <h3 class="text-small font-semibold text-text">{t(locale, "panel.download")}</h3>
           <div class="mt-2 flex flex-wrap gap-2">
@@ -476,6 +502,7 @@ export default function IconDetail(props: Props) {
             </button>
           </div>
         </section>
+        )}
 
         {props.similar.length > 0 && (
           <section class="border-t border-border px-4 py-3">
