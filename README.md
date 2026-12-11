@@ -16,8 +16,7 @@ TypeScript. Icon data is generated from `@iconify/json` at build time.
 
 - **GitHub Pages** — `.github/workflows/pages.yml` builds with
   `SITE_URL=https://quick-z.github.io BASE_PATH=/pictodex ICON_SETS=lucide`
-  and publishes `dist` via the Pages artifact flow. The demo banner is driven
-  by `PUBLIC_DEMO=1`.
+  and publishes `dist` via the Pages artifact flow.
 - **Full site** — any static host at the domain root:
   `SITE_URL=https://pictodex.dev pnpm build`. Base-path support is generic:
   `BASE_PATH=<prefix> SITE_URL=<origin>`.

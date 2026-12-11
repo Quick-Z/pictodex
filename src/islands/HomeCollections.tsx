@@ -87,10 +87,11 @@ export default function HomeCollections({ locale }: Props) {
   function card(collection: CollectionSummary) {
     const group = licenseGroup(collection.license);
     const licenseText = licenseLabel(collection.license);
+    const samples = collectionSamples[collection.prefix] ?? [];
     return (
       <li key={collection.prefix}>
-        <article class="group relative flex h-full flex-col rounded-panel border border-border bg-bg p-4 u-hover hover:border-border-strong hover:bg-bg-subtle">
-          <div class="flex items-start justify-between gap-2">
+        <article class="group relative flex h-full flex-col gap-4 rounded-panel border border-border bg-bg p-4 u-hover hover:border-border-strong hover:bg-bg-subtle">
+          <div class="flex items-start justify-between gap-3">
             <div class="min-w-0">
               <h3 class="truncate text-h2 text-text">
                 <a
@@ -101,33 +102,32 @@ export default function HomeCollections({ locale }: Props) {
                 </a>
               </h3>
               <p class="mt-0.5 truncate text-caption text-tertiary">
-                {collection.author.name}
-                <span> · </span>
-                {licenseText}
+                {collection.author.name} · {licenseText}
               </p>
             </div>
+            <div class="grid shrink-0 grid-cols-3 gap-1">
+              {samples.slice(0, 6).map((sample) => (
+                <span key={sample.name} class="flex h-8 w-8 items-center justify-center rounded-control bg-bg-subtle text-text" title={sample.name}>
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="20"
+                    height="20"
+                    viewBox={`0 0 ${collection.height} ${collection.height}`}
+                    aria-hidden="true"
+                    dangerouslySetInnerHTML={{ __html: sample.body }}
+                  />
+                </span>
+              ))}
+            </div>
           </div>
-          <div class="mt-3 flex items-center justify-between gap-1 text-text">
-            {(collectionSamples[collection.prefix] ?? []).map((sample) => (
-              <span key={sample.name} class="flex h-8 flex-1 items-center justify-center rounded-control bg-bg-subtle" title={sample.name}>
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="20"
-                  height="20"
-                  viewBox={`0 0 ${collection.height} ${collection.height}`}
-                  aria-hidden="true"
-                  dangerouslySetInnerHTML={{ __html: sample.body }}
-                />
-              </span>
-            ))}
-          </div>
-          <div class="mt-3 flex items-center gap-2 text-caption text-tertiary">
+          <div class="mt-auto flex items-center gap-2 text-caption text-tertiary">
             <span>{t(locale, "collection.icons", { n: collection.total.toLocaleString("en-US") })}</span>
             <span aria-hidden="true">·</span>
             <span>{collection.height}px</span>
             {group === "attribution" && (
-              <span class="ml-auto rounded-pill border border-warning/40 px-1.5 text-warning">{licenseText}</span>
+              <span class="rounded-pill border border-warning/40 px-1.5 text-warning">{licenseText}</span>
             )}
+            <span class="ml-auto text-tertiary transition-transform group-hover:translate-x-0.5">→</span>
           </div>
         </article>
       </li>
@@ -136,9 +136,10 @@ export default function HomeCollections({ locale }: Props) {
 
   return (
     <div>
-      <div class="flex flex-wrap items-center gap-2 pb-4">
-        <div class="relative flex h-9 min-w-[220px] flex-1 items-center gap-2 rounded-control border border-border-strong bg-bg-subtle pl-2.5 pr-2 focus-within:border-accent">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" class="text-tertiary" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      {collections.length > 4 && (
+      <div class="flex flex-wrap items-center justify-end gap-2 pb-4">
+        <div class="relative flex h-8 w-full min-w-[180px] max-w-[240px] items-center gap-2 rounded-control border border-border-strong bg-bg-subtle pl-2.5 pr-2 focus-within:border-accent">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" class="text-tertiary" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
           <input
             type="search"
             value={query}
@@ -155,7 +156,7 @@ export default function HomeCollections({ locale }: Props) {
             setLicense(value);
             updateSettings({ license: value });
           }}
-          class="h-9 rounded-control border border-border-strong bg-bg px-2 text-small text-text focus-ring"
+          class="h-8 rounded-control border border-border-strong bg-bg px-2 text-caption text-text focus-ring"
           aria-label={t(locale, "settingsPage.license")}
         >
           <option value="all">{t(locale, "settingsPage.all")}</option>
@@ -166,7 +167,7 @@ export default function HomeCollections({ locale }: Props) {
         <select
           value={sort}
           onChange={(event) => setSort((event.target as HTMLSelectElement).value as typeof sort)}
-          class="h-9 rounded-control border border-border-strong bg-bg px-2 text-small text-text focus-ring"
+          class="h-8 rounded-control border border-border-strong bg-bg px-2 text-caption text-text focus-ring"
           aria-label="Sort"
         >
           <option value="recommended">{locale === "zh" ? "推荐" : "Recommended"}</option>
@@ -175,8 +176,9 @@ export default function HomeCollections({ locale }: Props) {
           <option value="updated">{locale === "zh" ? "最近更新" : "Recently updated"}</option>
         </select>
       </div>
+      )}
 
-      {allCategories.length > 1 && (
+      {collections.length > 4 && allCategories.length > 1 && (
         <div class="flex flex-wrap gap-1.5 pb-4">
           <button
             type="button"

@@ -172,39 +172,6 @@ export default function SearchResults({ locale }: Props) {
     );
   }
 
-  const filterList = (
-    <>
-      <ul class="mt-2 space-y-1">
-        {visibleSets.map((collection) => (
-          <li key={collection.prefix}>
-            <label class="flex cursor-pointer items-center gap-2 rounded-control px-1.5 py-1 text-small text-secondary u-hover hover:bg-bg-hover">
-              <input
-                type="checkbox"
-                checked={sets.includes(collection.prefix)}
-                onChange={() => toggleSet(collection.prefix)}
-                class="h-3.5 w-3.5 accent-[var(--accent)]"
-              />
-              <span class="truncate">{collection.name}</span>
-              <span class="ml-auto text-caption text-tertiary">{collection.total.toLocaleString("en-US")}</span>
-            </label>
-          </li>
-        ))}
-      </ul>
-      {sets.length > 0 && (
-        <button
-          type="button"
-          class="mt-2 rounded-control px-1.5 text-caption text-accent u-hover hover:opacity-80 focus-ring"
-          onClick={() => {
-            setSets([]);
-            setParams({ sets: null });
-          }}
-        >
-          {t(locale, "actions.clearAll")}
-        </button>
-      )}
-    </>
-  );
-
   return (
     <div class="mx-auto max-w-[var(--content-max)] px-4 py-6 pb-24">
       <h1 class="text-h1 text-text">{t(locale, "search.title")}</h1>
@@ -254,23 +221,33 @@ export default function SearchResults({ locale }: Props) {
         </p>
       </details>
 
-      <div class="mt-4 grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
-        <aside class="min-w-0">
-          <details class="lg:hidden">
-            <summary class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-control border border-border-strong px-3 text-small text-text u-hover hover:bg-bg-hover focus-ring">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"></path></svg>
-              {t(locale, "search.filters")}
-              {sets.length > 0 && <span class="rounded-pill bg-accent px-1.5 text-caption text-on-accent">{sets.length}</span>}
-            </summary>
-            <div class="mt-3 rounded-panel border border-border bg-bg-subtle p-3">{filterList}</div>
-          </details>
-          <div class="hidden lg:block">
-            <h2 class="text-small font-semibold text-text">{t(locale, "search.filters")}</h2>
-            {filterList}
-          </div>
-        </aside>
+      <div class="mt-3 flex flex-wrap items-center gap-1.5">
+        <button
+          type="button"
+          class="chip u-hover focus-ring"
+          aria-pressed={sets.length === 0}
+          onClick={() => {
+            setSets([]);
+            setParams({ sets: null });
+          }}
+        >
+          {t(locale, "search.allSets")}
+        </button>
+        {visibleSets.map((collection) => (
+          <button
+            key={collection.prefix}
+            type="button"
+            class="chip u-hover focus-ring"
+            aria-pressed={sets.includes(collection.prefix)}
+            onClick={() => toggleSet(collection.prefix)}
+          >
+            {collectionShort(collection.prefix)}
+            <span class="text-caption opacity-70">{collection.total.toLocaleString("en-US")}</span>
+          </button>
+        ))}
+      </div>
 
-        <div class="min-h-[60vh] min-w-0">
+      <div class="mt-4 min-h-[60vh] min-w-0">
           {hits.length === 0 ? (
             <div class="rounded-panel border border-dashed border-border px-6 py-16 text-center">
               <p class="text-h2 text-text">{query ? t(locale, "search.noResults") : t(locale, "search.title")}</p>
@@ -295,7 +272,6 @@ export default function SearchResults({ locale }: Props) {
           ) : (
             <ul class="grid grid-cols-4 gap-1 sm:grid-cols-6 md:grid-cols-8 xl:grid-cols-10">{hits.map(renderHit)}</ul>
           )}
-        </div>
       </div>
     {drawOpen && DrawPad && <DrawPad locale={locale} onClose={closeDraw} />}
     </div>

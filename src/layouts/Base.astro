@@ -68,15 +68,6 @@ const themeInit = `(function(){try{var p=localStorage.getItem("pictodex:theme")|
   </head>
   <body class="min-h-dvh bg-bg font-sans text-text antialiased">
     <a href="#main" class="skip-link">{t(locale, "nav.skipToContent")}</a>
-    {
-      import.meta.env.PUBLIC_DEMO === "1" && (
-        <div class="border-b border-warning/40 bg-warning/10 px-4 py-1.5 text-center text-caption text-warning">
-          {locale === "zh"
-            ? "在线演示：Lucide 图标集完整功能；完整构建支持全部图标集。"
-            : "Live demo: full Lucide set. The production build supports every Iconset."}
-        </div>
-      )
-    }
     <TopBar locale={locale} path={path} />
     <main id="main" tabindex="-1">
       <slot />

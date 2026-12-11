@@ -41,7 +41,6 @@ jobs:
           SITE_URL: https://quick-z.github.io
           BASE_PATH: /pictodex
           ICON_SETS: lucide
-          PUBLIC_DEMO: "1"
 
       - uses: actions/configure-pages@v5
 

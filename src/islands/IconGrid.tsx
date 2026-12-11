@@ -34,9 +34,9 @@ interface Props {
 }
 
 const DENSITY = {
-  s: { cell: 56, icon: 20, named: 76 },
-  m: { cell: 72, icon: 24, named: 92 },
-  l: { cell: 96, icon: 32, named: 116 },
+  s: { cell: 56, icon: 22, named: 76 },
+  m: { cell: 72, icon: 28, named: 92 },
+  l: { cell: 96, icon: 36, named: 116 },
 } as const;
 
 const GAP = 8;
